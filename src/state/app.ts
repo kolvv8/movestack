@@ -30,6 +30,9 @@ type AppState = {
   lockedLevel: 4 | 5;
   /** 파워 무브 빼고 추기 (시작 전 확인, 설정) */
   noPower: boolean;
+  /** 결과와 차트에서 고른 무브와 구간 (무브 배우기, 무브 비교, 구간 연습이 읽는다) */
+  focusMove: string | null;
+  focusSection: '인트로' | '벌스' | '후렴' | '아웃트로' | null;
   set: (patch: Partial<Omit<AppState, 'set' | 'reset'>>) => void;
   reset: () => void;
 };
@@ -45,6 +48,8 @@ const initial = {
   songId: 'a' as const,
   lockedLevel: 4 as const,
   noPower: false,
+  focusMove: null as string | null,
+  focusSection: null as '인트로' | '벌스' | '후렴' | '아웃트로' | null,
 };
 
 export const useApp = create<AppState>((set) => ({

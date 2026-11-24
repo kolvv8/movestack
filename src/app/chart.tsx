@@ -11,7 +11,6 @@ import { Txt } from '@/components/Txt';
 import { levelSections } from '@/data/design';
 import { chartStats, featuredMoves, levelKey } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
-import { go } from '@/nav/actions';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
@@ -48,14 +47,14 @@ export default function MoveChart() {
       <Card r={16} padding={10} style={{ flexDirection: 'row', paddingHorizontal: 0 }}>
         <StatTile value={String(stats.moves)} label="무브 수" />
         <StatTile value={String(stats.kinds)} label="무브 종류" />
-        <StatTile value={String(stats.hard)} label="어려운 무브" />
+        <StatTile value={String(stats.hardKinds)} label="어려운 무브" />
       </Card>
       <Txt size={13} color="MUT">
         이 레벨에 나오는 무브
       </Txt>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {featured.map((m) => (
-          <Pressable key={m.move} accessibilityRole="button" accessibilityLabel={m.name} onPress={() => go('learn', 'push', { move: m.move })} style={{ flex: 1, minWidth: 0 }}>
+          <Pressable key={m.move} accessibilityRole="button" accessibilityLabel={m.name} onPress={() => (useApp.getState().set({ focusMove: m.move }), nav.press('learn'))} style={{ flex: 1, minWidth: 0 }}>
             <DifficultyFill difficulty={m.difficulty} style={{ height: 84, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={m.move} height={72} tone={m.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
@@ -65,7 +64,7 @@ export default function MoveChart() {
       <BottomCTA
         primary={{ label: '시작하기', onPress: start }}
         secondary={[
-          { label: '먼저 보기', onPress: () => nav.press('learn') },
+          { label: '먼저 보기', onPress: () => (useApp.getState().set({ focusMove: featured[0]?.move ?? null }), nav.press('learn')) },
           { label: '구간 연습', onPress: () => nav.press('prac') },
         ]}
       />

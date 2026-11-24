@@ -1,4 +1,3 @@
-import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -14,6 +13,7 @@ import { whereMove } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { IDLE, mix, poseOf, SPECIAL_POSES } from '@/figures/pose';
 import { useScreen } from '@/nav/useScreen';
+import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
 
 /** 무브 팁. 지금은 예시 데이터로 더블 턴만 있다 (README: 실제 무브는 크리에이터 영상에서 읽는다) */
@@ -23,7 +23,7 @@ const VIEW_YAW = [0, 90, 180];
 /** 4-3 무브 배우기. 처음 보는 무브를 익히고 차트로 돌아간다 */
 export default function LearnMove() {
   const nav = useScreen('learn');
-  const { move = 'dturn' } = useLocalSearchParams<{ move?: string }>();
+  const move = useApp((s) => s.focusMove) ?? 'dturn';
   const m = moveByKey[move] ?? moveByKey.dturn!;
   const [view, setView] = useState(0);
   const [speed, setSpeed] = useState(0);
