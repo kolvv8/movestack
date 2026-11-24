@@ -33,6 +33,11 @@ type AppState = {
   /** 결과와 차트에서 고른 무브와 구간 (무브 배우기, 무브 비교, 구간 연습이 읽는다) */
   focusMove: string | null;
   focusSection: '인트로' | '벌스' | '후렴' | '아웃트로' | null;
+  /** 랭킹에서 보는 보드 (순위 더보기도 이어받는다), 챌린지 탭이 기억하는 챌린지, 고르기 창 */
+  rankBoard: number;
+  rankChallenge: number;
+  rankSheet: boolean;
+  rankSheetTab: 0 | 1;
   set: (patch: Partial<Omit<AppState, 'set' | 'reset'>>) => void;
   reset: () => void;
 };
@@ -50,6 +55,10 @@ const initial = {
   noPower: false,
   focusMove: null as string | null,
   focusSection: null as '인트로' | '벌스' | '후렴' | '아웃트로' | null,
+  rankBoard: 0,
+  rankChallenge: 0,
+  rankSheet: false,
+  rankSheetTab: 0 as 0 | 1,
 };
 
 export const useApp = create<AppState>((set) => ({

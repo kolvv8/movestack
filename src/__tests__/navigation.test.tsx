@@ -10,6 +10,8 @@ import { screens, type ScreenButton } from '@/data/design';
 import { BACK_LABEL, finishPlay, go, resolve, setStackReader, tabTarget } from '@/nav/actions';
 import { useApp } from '@/state/app';
 
+import { VARIANTS } from './variants';
+
 
 jest.mock('expo-router', () => {
   const React = require('react');
@@ -74,10 +76,21 @@ describe.each(screens.map((s) => [s.key, s.name, s] as const))('%s %s', (key, _n
   });
   if (cases.length === 0) return;
 
-  /** 시트나 화면 안 탭 속에 있는 버튼은, 그 시트와 탭을 여는 버튼을 차례로 눌러 보며 찾는다 */
+  /**
+   * 시트나 화면 안 탭 속에 있는 버튼은 찾을 때까지
+   * 1) 화면 상태를 바꿔 다시 그려 보고 (VARIANTS), 2) 시트와 탭을 여는 버튼을 차례로 눌러 본다
+   */
   const openers = def.buttons.filter((x) => /^(lgN|sheet|cs\d|st\d|mt\d|rk\d+|rkC)$/.test(x.to));
-  async function reveal(label: string, nth: number) {
+  async function reveal(label: string, nth: number, first: { unmount: () => unknown }) {
     let el = findButton(label, nth);
+    let mounted = first;
+    for (const v of VARIANTS[key] ?? []) {
+      if (el) break;
+      await mounted.unmount();
+      useApp.getState().set(v);
+      mounted = await load();
+      el = findButton(label, nth);
+    }
     for (const o of openers) {
       if (el) break;
       const btn = findButton(o.label, 0);
@@ -88,10 +101,10 @@ describe.each(screens.map((s) => [s.key, s.name, s] as const))('%s %s', (key, _n
   }
 
   it.each(cases)('"%s" → %s', async (label, _to, nth, b) => {
-    await load();
+    const first = await load();
     const exp = expected(b);
     if (exp.kind === 'local' && (label === '(그림 영역)' || b.to === 'keypad')) return; // 그림과 자판은 아래 별도 테스트
-    const el = await reveal(label, nth);
+    const el = await reveal(label, nth, first);
     expect(el).toBeTruthy();
     if (exp.kind === 'local') return;
     await fireEvent.press(el!);

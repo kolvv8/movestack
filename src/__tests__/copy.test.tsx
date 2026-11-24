@@ -10,6 +10,8 @@ import type { ReactElement } from 'react';
 import { screens } from '@/data/design';
 import { useApp } from '@/state/app';
 
+import { VARIANTS } from './variants';
+
 jest.mock('expo-router', () => {
   const React = require('react');
   return {
@@ -43,10 +45,17 @@ it('디자인을 입힌 화면이 있다', () => {
 describe.each(designed.map((s) => [s.key, s.name, s] as const))('%s %s', (key, _name, def) => {
   it('화면 글이 모두 보인다', async () => {
     const Comp = require(`@/app/${key}`).default as () => ReactElement;
-    await render(<Comp />);
+    let mounted = await render(<Comp />);
     const found = new Set<string>();
     const check = () => def.copy.forEach((c) => has(c) && found.add(c));
     check();
+    // 화면 상태에 따라 다른 글이 나오는 화면은 상태를 바꿔 다시 그려 본다
+    for (const v of VARIANTS[key] ?? []) {
+      await mounted.unmount();
+      useApp.getState().set(v);
+      mounted = await render(<Comp />);
+      check();
+    }
     const openers = def.buttons.filter((b) => /^(lgN|sheet|cs\d|st\d|mt\d|rk\d+|rkC|rc\d+)$/.test(b.to));
     for (const o of openers) {
       const el = [...screen.queryAllByText(o.label, { exact: true }), ...screen.queryAllByLabelText(o.label, { exact: true })][0];

@@ -54,7 +54,8 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/design/",
-      "/dist/"
+      "/dist/",
+      "/src/__tests__/variants.ts"
     ]
   }
 }
