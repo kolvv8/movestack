@@ -74,11 +74,24 @@ describe.each(screens.map((s) => [s.key, s.name, s] as const))('%s %s', (key, _n
   });
   if (cases.length === 0) return;
 
+  /** 시트나 화면 안 탭 속에 있는 버튼은, 그 시트와 탭을 여는 버튼을 차례로 눌러 보며 찾는다 */
+  const openers = def.buttons.filter((x) => /^(lgN|sheet|cs\d|st\d|mt\d|rk\d+|rkC)$/.test(x.to));
+  async function reveal(label: string, nth: number) {
+    let el = findButton(label, nth);
+    for (const o of openers) {
+      if (el) break;
+      const btn = findButton(o.label, 0);
+      if (btn) await fireEvent.press(btn);
+      el = findButton(label, nth);
+    }
+    return el;
+  }
+
   it.each(cases)('"%s" → %s', async (label, _to, nth, b) => {
     await load();
     const exp = expected(b);
-    const el = findButton(label, nth);
     if (exp.kind === 'local' && (label === '(그림 영역)' || b.to === 'keypad')) return; // 그림과 자판은 아래 별도 테스트
+    const el = await reveal(label, nth);
     expect(el).toBeTruthy();
     if (exp.kind === 'local') return;
     await fireEvent.press(el!);
