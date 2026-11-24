@@ -93,3 +93,37 @@ export function ListRow({ label, sub, right, onPress, first }: { label: string; 
 export function ListCard({ children }: { children: ReactNode }) {
   return <View style={{ borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, paddingVertical: 4, paddingHorizontal: 14 }}>{children}</View>;
 }
+
+/** 숫자 단계 카드 (ACC 숫자 20px와 설명 15px) */
+export function NumberedSteps({ steps }: { steps: readonly string[] }) {
+  return (
+    <View style={{ borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, paddingVertical: 14, paddingHorizontal: 16, gap: 10 }}>
+      {steps.map((t, i) => (
+        <View key={t} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+          <Txt size={20} color="ACC" style={{ width: 14 }}>
+            {String(i + 1)}
+          </Txt>
+          <Txt size={15} lh={1.45} style={{ flex: 1 }}>
+            {t}
+          </Txt>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** 라디오 목록 (신고 이유 같은 하나 고르기) */
+export function RadioList({ options, value, onChange }: { options: readonly string[]; value: number; onChange: (i: number) => void }) {
+  return (
+    <ListCard>
+      {options.map((o, i) => (
+        <Pressable key={o} accessibilityRole="radio" accessibilityState={{ checked: i === value }} onPress={() => onChange(i)} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
+          <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: i === value ? 7 : 2, borderColor: color[i === value ? 'ACC' : 'DASH'] }} />
+          <Txt size={16} style={{ flex: 1 }}>
+            {o}
+          </Txt>
+        </Pressable>
+      ))}
+    </ListCard>
+  );
+}

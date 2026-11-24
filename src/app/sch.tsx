@@ -1,5 +1,6 @@
-import { ScreenStub } from '@/components/ScreenStub';
+import { ChallengeHome } from '@/components/ChallengeHome';
 
-export default function Screen() {
-  return <ScreenStub k="sch" />;
+/** 2-1 챌린지 */
+export default function Challenges() {
+  return <ChallengeHome k="sch" />;
 }

@@ -180,3 +180,24 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
     </Pressable>
   );
 }
+
+/** 고르기 카드: 라디오, 제목 18, 설명 13. 고른 카드는 2px ACC 테두리 (배틀 방식, 올릴 곳) */
+export function OptionCard({ title, desc, selected, onPress }: { title: string; desc: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={title}
+      onPress={onPress}
+      style={{ minHeight: 70, borderRadius: radius.r16, backgroundColor: color.CARD, borderWidth: selected ? 2 : 1, borderColor: color[selected ? 'ACC' : 'LINE'], paddingVertical: selected ? 9 : 10, paddingHorizontal: selected ? 13 : 14, flexDirection: 'row', alignItems: 'center', gap: 12, boxShadow: selected ? shadow.card : undefined }}
+    >
+      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: selected ? 7 : 2, borderColor: color[selected ? 'ACC' : 'DASH'] }} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt size={18}>{title}</Txt>
+        <Txt size={13} lh={1.4} color="MUT">
+          {desc}
+        </Txt>
+      </View>
+    </Pressable>
+  );
+}

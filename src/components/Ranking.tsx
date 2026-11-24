@@ -60,3 +60,23 @@ export function ChallengeCard({ b, onPress }: { b: Board; onPress: () => void })
     </Pressable>
   );
 }
+
+/** 짧은 순위 목록 (챌린지 페이지, 챌린지 결승): 줄 높이 46, 순위 18, 아바타 30 */
+export function MiniRanks({ rows }: { rows: { r: number; ch: string; name: string; right: string }[] }) {
+  return (
+    <Card padding={0} style={{ paddingHorizontal: 14 }}>
+      {rows.map((x, i) => (
+        <View key={x.name} style={{ height: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
+          <Txt size={18} color={i === 0 ? 'ACC' : 'MUT'} style={{ width: 16 }}>
+            {String(x.r)}
+          </Txt>
+          <Avatar letter={x.ch} size={32} />
+          <Txt size={15} style={{ flex: 1 }}>
+            {x.name}
+          </Txt>
+          <Txt size={15}>{x.right}</Txt>
+        </View>
+      ))}
+    </Card>
+  );
+}

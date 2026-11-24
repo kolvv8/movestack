@@ -133,3 +133,33 @@ export function ActionCard({
     </View>
   );
 }
+
+/** 인증 표시 (18px ACC 원 안의 체크) */
+export function Verified() {
+  return (
+    <View accessibilityLabel="인증됨" style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: color.ACC, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 5, height: 9, borderRightWidth: 2, borderBottomWidth: 2, borderColor: color.WHITE, transform: [{ rotate: '45deg' }], marginTop: -2 }} />
+    </View>
+  );
+}
+
+/** 확인해 줄 크리에이터 고르기 (새 챌린지 만들기, 확인 요청) */
+export function CreatorPick() {
+  return (
+    <View style={{ borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, boxShadow: shadow.card, paddingLeft: 14, paddingRight: 10 }}>
+      <View accessibilityRole="radio" accessibilityState={{ checked: true }} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 7, borderColor: color.ACC }} />
+        <Avatar letter="T" tone="INK" size={40} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Txt size={16}>Tushar</Txt>
+            <Verified />
+          </View>
+          <Txt size={13} color="MUT">
+            인증된 크리에이터, 팔로우 중
+          </Txt>
+        </View>
+      </View>
+    </View>
+  );
+}
