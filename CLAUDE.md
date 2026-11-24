@@ -35,7 +35,7 @@
 
 ## 해커톤
 - Extriver Creator-to-CEO Hackathon, 마감 2026-12-05. 파트너 크리에이터는 Tushar Shetty(디자인 예시의 Tushar)
-- 혜택: Render 크레딧(Workflows 포함해 활용), .xyz 도메인, Tin Computer(랜딩 페이지용), Netlify 크레딧. Best Use of Render와 Stable DevOps 가산점(확장, CI/CD, 모니터링, 복원력, 유지보수)을 노린다
+- 혜택: Render 크레딧(Workflows 포함해 활용), .xyz 도메인, Tin Computer(랜딩 페이지용). 웹까지 모두 Render에 두고 Netlify 크레딧은 쓰지 않는다. Best Use of Render와 Stable DevOps 가산점(확장, CI/CD, 모니터링, 복원력, 유지보수)을 노린다
 
 ## 작업 단계 (한 번에 하나씩)
 순서: 1 → 2 → 3 → 5-1 → 4 → 5-2 → 6 → 7. 5-1까지가 해커톤 판이다.

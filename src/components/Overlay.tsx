@@ -41,26 +41,27 @@ export function BottomSheet({ visible, onClose, children }: { visible: boolean; 
   );
 }
 
-type ToastState = { message: string | null; show: (message: string) => void; hide: () => void };
+type ToastState = { message: string | null; show: (message: string, opts?: { keepOnNavigate?: boolean }) => void; hide: () => void };
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** 알림 띠 상태. 1.8초 뒤 사라진다 */
-export const useToast = create<ToastState>((set) => ({
+/** 알림 띠 상태. 1.8초 뒤 사라진다. keep이면 바로 다음 화면 이동 한 번은 살아남는다 */
+export const useToast = create<ToastState & { keep: boolean }>((set) => ({
   message: null,
-  show: (message) => {
+  keep: false,
+  show: (message, opts) => {
     clearTimeout(timer);
-    set({ message });
-    timer = setTimeout(() => set({ message: null }), 1800);
+    set({ message, keep: !!opts?.keepOnNavigate });
+    timer = setTimeout(() => set({ message: null, keep: false }), 1800);
   },
   hide: () => {
     clearTimeout(timer);
-    set({ message: null });
+    set({ message: null, keep: false });
   },
 }));
 
-/** 아무 곳에서나 알림 띠를 띄운다 */
-export const toast = (message: string) => useToast.getState().show(message);
+/** 아무 곳에서나 알림 띠를 띄운다. 화면을 옮기면서 띄울 때는 keepOnNavigate */
+export const toast = (message: string, opts?: { keepOnNavigate?: boolean }) => useToast.getState().show(message, opts);
 
 /**
  * 알림 띠: 폰 화면 아래 120, 좌우 40, 최소 높이 48, 모서리 16, INK 바탕 흰 글 15, 가운데 정렬.
@@ -68,9 +69,12 @@ export const toast = (message: string) => useToast.getState().show(message);
  */
 export function ToastHost() {
   const message = useToast((s) => s.message);
-  const hide = useToast((s) => s.hide);
   const pathname = usePathname();
-  useEffect(() => hide(), [pathname, hide]);
+  useEffect(() => {
+    const s = useToast.getState();
+    if (s.keep) useToast.setState({ keep: false });
+    else s.hide();
+  }, [pathname]);
   if (!message) return null;
   return (
     <Animated.View

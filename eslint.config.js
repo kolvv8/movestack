@@ -44,4 +44,9 @@ module.exports = defineConfig([
     ignores: ['src/theme/**', 'src/**/__tests__/**'],
     rules: designRules,
   },
+  {
+    // 테스트는 화면 70장을 키로 불러오려고 require를 쓴다
+    files: ['src/**/__tests__/**'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 ]);

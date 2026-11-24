@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastHost } from '@/components/Overlay';
+import { setStackReader } from '@/nav/actions';
 import { color, font, layout } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,10 +25,16 @@ function WebFrame({ children }: { children: ReactNode }) {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ [font.family]: require('@/assets/fonts/MoveStack-Regular.ttf') });
+  const navRef = useNavigationContainerRef();
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
+
+  // 화면 이동이 스택에 이미 있는 화면을 알 수 있게 한다 (같은 화면이 쌓이지 않도록)
+  useEffect(() => {
+    setStackReader(() => (navRef.isReady() ? (navRef.getRootState()?.routes.map((r) => r.name) ?? []) : []));
+  }, [navRef]);
 
   if (!loaded && !error) return null;
 

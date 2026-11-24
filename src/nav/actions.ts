@@ -1,0 +1,171 @@
+/**
+ * 화면 이동과 버튼 동작. design/data/screens.json의 버튼 `to` 값을 그대로 받아 처리한다.
+ * - 화면 키: 그 화면으로 간다 (이미 스택에 있으면 그 화면까지 돌아간다)
+ * - home, my, upl, pub: 역할과 기록 여부에 따라 대상이 바뀐다
+ * - start, startB, accept, fixStart, cre: 플레이 시작, 1대1 도전 받기, 역할 바꾸기
+ * - t0~t31: 알림 띠 (문구는 screens.json의 "알림 띠: ...")
+ * - 나머지(lgN, sheet, rk0, cs1 같은 것)는 화면 안 상태라 화면이 직접 처리한다
+ */
+import { router, type Href } from 'expo-router';
+
+import type { TabKey } from '@/components/Icons';
+import { toast } from '@/components/Overlay';
+import { screenByKey, screens } from '@/data/design';
+import { app } from '@/state/app';
+
+import { isScreenKey, type ScreenKey } from './screenKeys';
+
+export const BACK_LABEL = '< (뒤로)';
+
+/** 알림 띠 문구: screens.json의 toName "알림 띠: ..."에서 읽는다 */
+export const TOASTS: Record<string, string> = Object.fromEntries(
+  screens.flatMap((s) => s.buttons.filter((b) => /^t\d+$/.test(b.to)).map((b) => [b.to, b.toName.replace(/^알림 띠: /, '')])),
+);
+
+/** 화면 안에서 처리하는 동작 (시트, 화면 안 탭, 자판) */
+export const isLocalAction = (to: string) => /^(lgN|lgX|sheet|sheetX|keypad|rkC|rk\d+|rc\d+|st\d|cs\d|mt\d)$/.test(to);
+
+// 지금 스택의 화면 이름. 루트 레이아웃이 내비게이션 상태를 읽는 함수를 넣어 준다
+let readStack: () => string[] = () => [];
+export function setStackReader(fn: () => string[]) {
+  readStack = fn;
+}
+
+const href = (k: ScreenKey, params?: Record<string, string>) =>
+  (params ? { pathname: `/${k}`, params } : `/${k}`) as Href;
+
+/** 역할과 상황에 따라 바뀌는 대상을 화면 키로 바꾼다 */
+export function resolve(to: string): ScreenKey | null {
+  const s = app();
+  const creator = s.role === 'creator';
+  switch (to) {
+    case 'home':
+      return creator ? 'nch' : 'home';
+    case 'my':
+      return creator ? 'smy' : s.hasRecord ? 'mfm' : 'nem';
+    case 'upl':
+      return creator ? 'cup' : 'nfc';
+    case 'pub':
+      return creator ? 'cpb' : 'nfr';
+    case 'mchA':
+    case 'mchB':
+      return 'mch';
+    case 'can':
+      return s.failure === 'analysis' ? 'nrf' : 'can';
+  }
+  return isScreenKey(to) ? to : null;
+}
+
+/** 하단바 자리마다 가는 화면. 처음 쓰는 팬은 챌린지, 랭킹, MY가 빈 상태로 열린다 */
+export function tabTarget(tab: TabKey): ScreenKey {
+  const s = app();
+  const creator = s.role === 'creator';
+  const fresh = !creator && !s.hasRecord;
+  switch (tab) {
+    case 'home':
+      return creator ? 'nch' : 'home';
+    case 'challenge':
+      return fresh ? 'nec' : 'sch';
+    case 'dance':
+      return 'song';
+    case 'ranking':
+      return fresh ? 'nef' : 'brk';
+    case 'my':
+      return creator ? 'smy' : s.hasRecord ? 'mfm' : 'nem';
+  }
+}
+
+/** 하단바에서 지금 켜진 자리 */
+export function activeTab(k: ScreenKey): TabKey | null {
+  if (k === 'home' || k === 'nch') return 'home';
+  if (k === 'sch' || k === 'nec') return 'challenge';
+  if (k === 'brk' || k === 'nef') return 'ranking';
+  if (k === 'mfm' || k === 'smy' || k === 'nem') return 'my';
+  return null;
+}
+
+type Mode = 'push' | 'replace' | 'back';
+
+/**
+ * 화면으로 간다. 스택에 이미 있는 화면이면 그 화면까지 돌아가고(프로토타입처럼 같은 화면이 쌓이지 않게),
+ * 없으면 push 또는 replace. back은 정해진 뒤로 대상으로 가며 없으면 지금 화면을 바꾼다.
+ */
+export function go(key: ScreenKey, mode: Mode = 'push', params?: Record<string, string>) {
+  const s = app();
+  const stack = readStack();
+  const current = stack[stack.length - 1];
+  // 실패 화면을 벗어나면 정상으로 돌아간다
+  if (current === 'nfb' || current === 'nrf' || current === 'nru') s.set({ failure: 'none' });
+  if (current === 'brg') s.set({ invited: false });
+  // 1대1 모드는 홈, 챌린지, 곡 고르기로 가면 끝난다
+  if (s.duel && (key === 'home' || key === 'nch' || key === 'sch' || key === 'song')) s.set({ duel: false });
+
+  if (mode === 'back' || (stack.includes(key) && !params)) router.dismissTo(href(key, params));
+  else if (mode === 'replace') router.replace(href(key, params));
+  else router.push(href(key, params));
+}
+
+/** 플레이 시작. 전신 인식 실패 상황이면 자리 잡기 실패 화면이 먼저 나온다 */
+export function start(kind: 'play' | 'bpl' = 'play', force = false) {
+  if (kind === 'play' && !force && app().failure === 'body') return go('nfb');
+  go(kind);
+}
+
+/** 플레이가 끝나면 결과로. 1대1 모드면 도전 결과, 판정 불가 상황이면 판정 불가 결과, 게스트 배틀이면 게스트 결과 */
+export function finishPlay(kind: 'play' | 'bpl') {
+  const s = app();
+  const next: ScreenKey = kind === 'bpl' ? (s.invited ? 'brg' : 'brs') : s.duel ? 'mdu' : s.failure === 'unjudged' ? 'nru' : 'result';
+  const first = kind === 'play' && !s.hasRecord;
+  s.set({ duel: false, ...(first ? { hasRecord: true } : {}) });
+  go(next, 'replace');
+  if (first) toast('첫 기록이 생겨 챌린지, 랭킹, MY가 채워집니다', { keepOnNavigate: true });
+}
+
+/** 팬 화면과 크리에이터 화면 바꾸기 */
+export function toggleRole() {
+  const creator = app().role === 'creator';
+  app().set({ role: creator ? 'fan' : 'creator', duel: false });
+  go(creator ? 'home' : 'nch', 'replace');
+}
+
+/** 화면에 정해진 뒤로 대상 (screens.json의 "< (뒤로)" 버튼) */
+export function backTarget(k: ScreenKey): string | null {
+  return screenByKey[k]?.buttons.find((b) => b.label === BACK_LABEL)?.to ?? null;
+}
+
+/** 뒤로. 대상이 화면 안 상태(시트 닫기)면 false를 돌려 화면이 처리하게 한다 */
+export function back(k: ScreenKey): boolean {
+  const to = backTarget(k);
+  if (!to || isLocalAction(to)) return false;
+  const key = resolve(to);
+  if (!key) return false;
+  go(key, 'back');
+  return true;
+}
+
+/**
+ * 버튼 하나를 누른다. 처리했으면 true, 화면 안 상태라 화면이 처리해야 하면 false.
+ */
+export function press(to: string, opts: { back?: boolean } = {}): boolean {
+  if (isLocalAction(to)) return false;
+  if (to === 'start') return start(), true;
+  if (to === 'startB') return start('bpl'), true;
+  if (to === 'accept') {
+    app().set({ duel: true });
+    go('chart');
+    return true;
+  }
+  if (to === 'fixStart') {
+    app().set({ failure: 'none' });
+    start('play', true);
+    return true;
+  }
+  if (to === 'cre') return toggleRole(), true;
+  const message = TOASTS[to];
+  if (message) return toast(message), true;
+  const key = resolve(to);
+  if (!key) return false;
+  if (to === 'mchA' || to === 'mchB') go(key, 'push', { tab: to === 'mchA' ? '0' : '1' });
+  else go(key, opts.back ? 'back' : 'push');
+  return true;
+}

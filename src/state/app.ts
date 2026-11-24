@@ -1,0 +1,39 @@
+import { create } from 'zustand';
+
+import type { Level } from '@/components/Controls';
+
+export type Role = 'fan' | 'creator';
+
+/**
+ * 실패 상황 흉내 (README "오류와 빈 상태"의 상황 칩).
+ * 실제 앱에서는 조건이 생길 때 나오고, 개발 메뉴에서 골라 흐름을 볼 수 있다.
+ * body: 전신 인식 실패, analysis: 영상 분석 실패, unjudged: 판정 불가 있음
+ */
+export type Failure = 'none' | 'body' | 'analysis' | 'unjudged';
+
+type AppState = {
+  role: Role;
+  /** 곡을 한 번 끝까지 춘 기록이 있는가. 없으면 챌린지, 랭킹, MY 탭이 빈 상태로 열린다 */
+  hasRecord: boolean;
+  failure: Failure;
+  /** 방 링크로 들어온 게스트 */
+  invited: boolean;
+  /** 받은 도전으로 들어온 1대1 모드 */
+  duel: boolean;
+  /** 무브 차트에서 고른 레벨. 첫 실행 첫 곡은 Lv 1 */
+  level: Level;
+  /** 플레이를 끝까지 빨리 보기 (개발용, 16박에서 끝냄) */
+  quick: boolean;
+  set: (patch: Partial<Omit<AppState, 'set' | 'reset'>>) => void;
+  reset: () => void;
+};
+
+const initial = { role: 'fan' as Role, hasRecord: false, failure: 'none' as Failure, invited: false, duel: false, level: 2 as Level, quick: false };
+
+export const useApp = create<AppState>((set) => ({
+  ...initial,
+  set: (patch) => set(patch),
+  reset: () => set(initial),
+}));
+
+export const app = () => useApp.getState();
