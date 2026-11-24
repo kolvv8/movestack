@@ -4,11 +4,11 @@ import { SmallButton } from '@/components/Buttons';
 import { Txt } from '@/components/Txt';
 import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
-const AVATAR_TEXT: Record<number, FontSize> = { 32: 14, 36: 15, 40: 17, 44: 18, 52: 22 };
+const AVATAR_TEXT: Record<number, FontSize> = { 32: 14, 34: 14, 36: 15, 40: 17, 44: 18, 52: 22, 56: 24 };
 const DARK_TEXT_ON: ColorName[] = ['AV3', 'GRY', 'WHITE', 'ACL'];
 
 /** 글자 동그라미 아바타 */
-export function Avatar({ letter, size = 36, tone = 'GRY', fg }: { letter: string; size?: 32 | 36 | 40 | 44 | 52; tone?: ColorName; fg?: ColorName }) {
+export function Avatar({ letter, size = 36, tone = 'GRY', fg }: { letter: string; size?: 32 | 34 | 36 | 40 | 44 | 52 | 56; tone?: ColorName; fg?: ColorName }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color[tone], alignItems: 'center', justifyContent: 'center' }}>
       <Txt size={AVATAR_TEXT[size] ?? 15} lh={1} color={fg ?? (DARK_TEXT_ON.includes(tone) ? 'INK' : 'WHITE')}>

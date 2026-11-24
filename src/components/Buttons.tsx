@@ -11,13 +11,16 @@ type BaseProps = {
   onPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** 화면 읽기용 이름이 보이는 글자와 다를 때 */
+  a11yLabel?: string;
 };
 
 /** 주 버튼: 높이 56, 모서리 16, ACC, 흰 글 18. 화면 아래쪽에 하나만 둔다 */
-export function PrimaryButton({ label, onPress, disabled, style }: BaseProps) {
+export function PrimaryButton({ label, onPress, disabled, style, a11yLabel }: BaseProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -43,11 +46,12 @@ export function PrimaryButton({ label, onPress, disabled, style }: BaseProps) {
 }
 
 /** 보조 버튼: 높이 52, 모서리 16, 1.5px 테두리, 16px. 주 버튼 아래 한 줄에 둘까지 */
-export function SecondaryButton({ label, onPress, disabled, style, tone = 'light' }: BaseProps & { tone?: Tone }) {
+export function SecondaryButton({ label, onPress, disabled, style, tone = 'light', a11yLabel }: BaseProps & { tone?: Tone }) {
   const fg: ColorName = tone === 'dark' ? 'WHITE' : 'INK';
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -73,7 +77,7 @@ export function SecondaryButton({ label, onPress, disabled, style, tone = 'light
 }
 
 /** 작은 버튼: 높이 44, 좌우 14, 모서리 12, 14px. INK 바탕 흰 글 또는 1.5px 테두리 */
-export function SmallButton({ label, onPress, disabled, style, variant = 'fill', tone = 'light' }: BaseProps & { variant?: 'fill' | 'outline' | 'accent'; tone?: Tone }) {
+export function SmallButton({ label, onPress, disabled, style, variant = 'fill', tone = 'light', a11yLabel }: BaseProps & { variant?: 'fill' | 'outline' | 'accent'; tone?: Tone }) {
   const fill = variant === 'fill';
   const accent = variant === 'accent';
   const ink: ColorName = tone === 'dark' ? 'WHITE' : 'INK';
@@ -82,6 +86,7 @@ export function SmallButton({ label, onPress, disabled, style, variant = 'fill',
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

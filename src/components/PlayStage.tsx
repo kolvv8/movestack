@@ -19,6 +19,13 @@ import { alpha, color, radius, type ColorName } from '@/theme/tokens';
 const GRADE_TEXT: Record<DemoGrade, string> = { a: '정확', b: '근접', c: '어긋남', d: '놓침' };
 /** 데모 판정에 따라 내 아바타가 끝 자세를 얼마나 따라갔는지 */
 const AMOUNT: Record<DemoGrade, number> = { a: 1, b: 0.8, c: 0.55, d: 0.15 };
+/** 배틀 플레이의 다른 참가자: 이름, 내 점수 대비 배율, 점 색 (2단계 예시) */
+const RIVALS: [string, number, ColorName][] = [
+  ['나', 1, 'ACC'],
+  ['지우', 1.08, 'AV1'],
+  ['하린', 0.9, 'AV2'],
+  ['도윤', 0.62, 'AV3'],
+];
 const SECTION_FLEX = [
   ['인트로', 8],
   ['벌스', 16],
@@ -51,7 +58,7 @@ function SmallPill({ label }: { label: string }) {
  * 박에 맞춰 지금 무브가 바뀌고, 무브가 끝날 때 판정이 잠깐 뜨며, 점수와 콤보가 쌓인다.
  * 2단계는 데모 판정(charts.json demoGrade)이고, 가이드 아바타의 움직임과 카메라 판정은 3단계와 4단계에서 붙인다.
  */
-export function PlayStage({ level, onBack, pills, side }: { level: number; onBack: () => void; pills: string[]; side?: ReactNode }) {
+export function PlayStage({ level, onBack, pills, side, battle }: { level: number; onBack: () => void; pills: string[]; side?: ReactNode; battle?: boolean }) {
   const { top, rawBottom } = useScreenInsets();
   const lk = `Lv ${level}` as LevelKey;
   const blocks = useMemo(() => levelBlocks(lk), [lk]);
@@ -104,34 +111,74 @@ export function PlayStage({ level, onBack, pills, side }: { level: number; onBac
           ))}
         </View>
       </View>
-      <View style={{ position: 'absolute', top: top + 88, left: 20, right: 20, height: 60, borderRadius: radius.r16, backgroundColor: color.DK, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ gap: 6 }}>
-          <Txt size={28} lh={1} color="WHITE">
-            {sc.score.toLocaleString('en-US')}
-          </Txt>
-          <StarRow count={sc.stars} />
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          {judgeOn ? (
-            <View style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
-              <Txt size={15} lh={1.2} color={g === 'a' || g === 'b' ? 'DK' : 'WHITE'}>
-                {GRADE_TEXT[g]}
+      {battle ? (
+        <View style={{ position: 'absolute', top: top + 88, left: 20, right: 20, flexDirection: 'row', gap: 6 }}>
+          {RIVALS.map(([name, k, dot], n) => (
+            <View key={name} style={{ flex: 1, height: 52, borderRadius: radius.r12, backgroundColor: color.DK, borderWidth: 2, borderColor: n === 0 ? color.ACL : 'transparent', paddingHorizontal: 8, justifyContent: 'center', gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color[dot] }} />
+                <Txt size={13} color="DMU">
+                  {name}
+                </Txt>
+              </View>
+              <Txt size={18} lh={1} color="WHITE">
+                {(Math.round((sc.score * k) / 10) * 10).toLocaleString('en-US')}
               </Txt>
             </View>
-          ) : null}
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <Txt size={13} color="DMU">
-              콤보
+          ))}
+        </View>
+      ) : (
+      <View style={{ position: 'absolute', top: top + 88, left: 20, right: 20, height: 60, borderRadius: radius.r16, backgroundColor: color.DK, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ gap: 6 }}>
+            <Txt size={28} lh={1} color="WHITE">
+              {sc.score.toLocaleString('en-US')}
             </Txt>
-            <Txt size={34} lh={1} color="ACL">
-              {String(sc.combo)}
-            </Txt>
+            <StarRow count={sc.stars} />
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            {judgeOn ? (
+              <View style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
+                <Txt size={15} lh={1.2} color={g === 'a' || g === 'b' ? 'DK' : 'WHITE'}>
+                  {GRADE_TEXT[g]}
+                </Txt>
+              </View>
+            ) : null}
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+              <Txt size={13} color="DMU">
+                콤보
+              </Txt>
+              <Txt size={34} lh={1} color="ACL">
+                {String(sc.combo)}
+              </Txt>
+            </View>
           </View>
         </View>
-      </View>
-      <View style={{ position: 'absolute', left: 20, top: top + 160, zIndex: 4, gap: 8 }}>
-        <SmallPill label="거울 모드" />
-        <SmallPill label="소리와 진동 켬" />
+      )}
+      <View style={{ position: 'absolute', left: 20, top: top + (battle ? 152 : 160), zIndex: 4, gap: 8 }}>
+        {battle ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color.DK, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Txt size={13} color="WHITE">
+                콤보
+              </Txt>
+              <Txt size={18} lh={1.2} color="ACL">
+                {String(sc.combo)}
+              </Txt>
+            </View>
+            {judgeOn ? (
+              <View style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
+                <Txt size={15} lh={1.2} color={g === 'a' || g === 'b' ? 'DK' : 'WHITE'}>
+                  {GRADE_TEXT[g]}
+                </Txt>
+              </View>
+            ) : null}
+          </View>
+        ) : (
+          <>
+            <SmallPill label="거울 모드" />
+            <SmallPill label="소리와 진동 켬" />
+          </>
+        )}
         {nowCue.text ? (
           <View style={{ height: 30, paddingLeft: 10, paddingRight: 14, borderRadius: radius.pill, backgroundColor: color.ACC, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <Txt size={15} lh={1.2} color="WHITE">
@@ -150,11 +197,11 @@ export function PlayStage({ level, onBack, pills, side }: { level: number; onBac
           </View>
         ) : null}
       </View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 64, top: top + 282 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 64, top: top + (battle ? 278 : 282) }}>
         <PoseFigure move={bk.move} height={330} tone="WHITE" />
       </View>
       {side ?? (
-        <View style={{ position: 'absolute', right: 20, top: top + 160, zIndex: 3, width: 104, height: 136, borderRadius: radius.r14, backgroundColor: color.DK, borderWidth: 2, borderColor: color.CHIP, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', right: 20, top: top + (battle ? 152 : 160), zIndex: 3, width: 104, height: 136, borderRadius: radius.r14, backgroundColor: color.DK, borderWidth: 2, borderColor: color.CHIP, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
           <View style={{ position: 'absolute', left: 6, top: 6, zIndex: 5, paddingVertical: 2, paddingHorizontal: 7, borderRadius: radius.pill, backgroundColor: color.CHIP }}>
             <Txt size={13} lh={1.3} color="WHITE">
               내 카메라
@@ -164,7 +211,7 @@ export function PlayStage({ level, onBack, pills, side }: { level: number; onBac
         </View>
       )}
       <View style={{ position: 'absolute', left: 20, right: 20, bottom, zIndex: 4, gap: 6 }}>
-        {nudge ? (
+        {nudge && !battle ? (
           <View style={{ position: 'absolute', left: 0, right: 0, top: -36, height: 28, borderRadius: radius.pill, backgroundColor: color.DK, alignItems: 'center', justifyContent: 'center' }}>
             <Txt size={13} color="WHITE">
               계속 추세요. 끝나고 느리게 연습할 수 있어요
