@@ -1,0 +1,817 @@
+{
+ "sections": [
+  {
+   "name": "인트로",
+   "beats": 8,
+   "scoreMultiplier": 1
+  },
+  {
+   "name": "벌스",
+   "beats": 16,
+   "scoreMultiplier": 1
+  },
+  {
+   "name": "후렴",
+   "beats": 16,
+   "scoreMultiplier": 2
+  },
+  {
+   "name": "아웃트로",
+   "beats": 8,
+   "scoreMultiplier": 1
+  }
+ ],
+ "note": "예시 곡 A의 48박. demoGrade는 프로토타입 시연용으로 미리 정한 판정이며 실제 판정 결과가 아니다. Lv 4와 Lv 5는 차트와 전환 검사를 마쳤지만, 카메라 판정 시험 뒤에 화면에서 연다. 그래서 demoGrade가 없다.",
+ "levels": {
+  "Lv 1": [
+   {
+    "at": 0,
+    "beats": 2,
+    "move": "clap",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 2,
+    "beats": 2,
+    "move": "bounce",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 4,
+    "beats": 4,
+    "move": "sway",
+    "section": "인트로",
+    "demoGrade": "b"
+   },
+   {
+    "at": 8,
+    "beats": 4,
+    "move": "steptouch",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 12,
+    "beats": 2,
+    "move": "hip",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 14,
+    "beats": 2,
+    "move": "reach",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 16,
+    "beats": 4,
+    "move": "heart",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 20,
+    "beats": 2,
+    "move": "point",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 22,
+    "beats": 2,
+    "move": "tap",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 24,
+    "beats": 2,
+    "move": "high",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 26,
+    "beats": 2,
+    "move": "highL",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 28,
+    "beats": 4,
+    "move": "wave",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 32,
+    "beats": 2,
+    "move": "clap",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 34,
+    "beats": 2,
+    "move": "broll",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 36,
+    "beats": 4,
+    "move": "lswing",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 40,
+    "beats": 4,
+    "move": "steptouch",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 44,
+    "beats": 4,
+    "move": "wide",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   }
+  ],
+  "Lv 2": [
+   {
+    "at": 0,
+    "beats": 2,
+    "move": "elbow",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 2,
+    "beats": 1,
+    "move": "hit",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 3,
+    "beats": 3,
+    "move": "sway",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 6,
+    "beats": 2,
+    "move": "frame",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 8,
+    "beats": 3,
+    "move": "toprock",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 11,
+    "beats": 1,
+    "move": "cross",
+    "section": "벌스",
+    "demoGrade": "b"
+   },
+   {
+    "at": 12,
+    "beats": 2,
+    "move": "wave",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 14,
+    "beats": 2,
+    "move": "tback",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 16,
+    "beats": 2,
+    "move": "profile",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 18,
+    "beats": 1,
+    "move": "kbc",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 19,
+    "beats": 3,
+    "move": "shuffle",
+    "section": "벌스",
+    "demoGrade": "c"
+   },
+   {
+    "at": 22,
+    "beats": 2,
+    "move": "spin",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 24,
+    "beats": 2,
+    "move": "star",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 26,
+    "beats": 2,
+    "move": "hikick",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 28,
+    "beats": 1,
+    "move": "lunge",
+    "section": "후렴",
+    "demoGrade": "b"
+   },
+   {
+    "at": 29,
+    "beats": 3,
+    "move": "jturn",
+    "section": "후렴",
+    "demoGrade": "d"
+   },
+   {
+    "at": 32,
+    "beats": 2,
+    "move": "kick",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 34,
+    "beats": 1,
+    "move": "tut",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 35,
+    "beats": 1,
+    "move": "whack",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 36,
+    "beats": 2,
+    "move": "punch",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 38,
+    "beats": 2,
+    "move": "runman",
+    "section": "후렴",
+    "demoGrade": "c"
+   },
+   {
+    "at": 40,
+    "beats": 2,
+    "move": "down",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 42,
+    "beats": 2,
+    "move": "jjack",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 44,
+    "beats": 2,
+    "move": "sway",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 46,
+    "beats": 2,
+    "move": "wide",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   }
+  ],
+  "Lv 3": [
+   {
+    "at": 0,
+    "beats": 2,
+    "move": "toprock",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 2,
+    "beats": 1,
+    "move": "tut",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 3,
+    "beats": 1,
+    "move": "kneeup",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 4,
+    "beats": 2,
+    "move": "shuffle",
+    "section": "인트로",
+    "demoGrade": "c"
+   },
+   {
+    "at": 6,
+    "beats": 2,
+    "move": "spin",
+    "section": "인트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 8,
+    "beats": 2,
+    "move": "hikick",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 10,
+    "beats": 1,
+    "move": "hit",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 11,
+    "beats": 1,
+    "move": "tut",
+    "section": "벌스",
+    "demoGrade": "b"
+   },
+   {
+    "at": 12,
+    "beats": 3,
+    "move": "dturn",
+    "section": "벌스",
+    "demoGrade": "d"
+   },
+   {
+    "at": 15,
+    "beats": 1,
+    "move": "lunge",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 16,
+    "beats": 2,
+    "move": "down",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 18,
+    "beats": 2,
+    "move": "knee",
+    "section": "벌스",
+    "demoGrade": "a"
+   },
+   {
+    "at": 20,
+    "beats": 2,
+    "move": "sixstep",
+    "section": "벌스",
+    "demoGrade": "b"
+   },
+   {
+    "at": 22,
+    "beats": 2,
+    "move": "kickout",
+    "section": "벌스",
+    "demoGrade": "c"
+   },
+   {
+    "at": 24,
+    "beats": 2,
+    "move": "toprock",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 26,
+    "beats": 3,
+    "move": "jturn",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 29,
+    "beats": 2,
+    "move": "hikick",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 31,
+    "beats": 2,
+    "move": "floor",
+    "section": "후렴",
+    "demoGrade": "b"
+   },
+   {
+    "at": 33,
+    "beats": 2,
+    "move": "sixstep",
+    "section": "후렴",
+    "demoGrade": "c"
+   },
+   {
+    "at": 35,
+    "beats": 3,
+    "move": "freeze",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 38,
+    "beats": 2,
+    "move": "kickout",
+    "section": "후렴",
+    "demoGrade": "a"
+   },
+   {
+    "at": 40,
+    "beats": 2,
+    "move": "toprock",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 42,
+    "beats": 2,
+    "move": "runman",
+    "section": "아웃트로",
+    "demoGrade": "b"
+   },
+   {
+    "at": 44,
+    "beats": 1,
+    "move": "jab",
+    "section": "아웃트로",
+    "demoGrade": "b"
+   },
+   {
+    "at": 45,
+    "beats": 1,
+    "move": "xkick",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   },
+   {
+    "at": 46,
+    "beats": 2,
+    "move": "wide",
+    "section": "아웃트로",
+    "demoGrade": "a"
+   }
+  ],
+  "Lv 4": [
+   {
+    "at": 0,
+    "beats": 2,
+    "move": "toprock",
+    "section": "인트로"
+   },
+   {
+    "at": 2,
+    "beats": 1,
+    "move": "hit",
+    "section": "인트로"
+   },
+   {
+    "at": 3,
+    "beats": 1,
+    "move": "shuffle",
+    "section": "인트로"
+   },
+   {
+    "at": 4,
+    "beats": 2,
+    "move": "runman",
+    "section": "인트로"
+   },
+   {
+    "at": 6,
+    "beats": 2,
+    "move": "dturn",
+    "section": "인트로"
+   },
+   {
+    "at": 8,
+    "beats": 2,
+    "move": "hikick",
+    "section": "벌스"
+   },
+   {
+    "at": 10,
+    "beats": 1,
+    "move": "lunge",
+    "section": "벌스"
+   },
+   {
+    "at": 11,
+    "beats": 2,
+    "move": "knee",
+    "section": "벌스"
+   },
+   {
+    "at": 13,
+    "beats": 2,
+    "move": "sixstep",
+    "section": "벌스"
+   },
+   {
+    "at": 15,
+    "beats": 1,
+    "move": "kickout",
+    "section": "벌스"
+   },
+   {
+    "at": 16,
+    "beats": 3,
+    "move": "windmill",
+    "section": "벌스"
+   },
+   {
+    "at": 19,
+    "beats": 2,
+    "move": "freeze",
+    "section": "벌스"
+   },
+   {
+    "at": 21,
+    "beats": 3,
+    "move": "sixstep",
+    "section": "벌스"
+   },
+   {
+    "at": 24,
+    "beats": 2,
+    "move": "toprock",
+    "section": "후렴"
+   },
+   {
+    "at": 26,
+    "beats": 3,
+    "move": "jturn",
+    "section": "후렴"
+   },
+   {
+    "at": 29,
+    "beats": 1,
+    "move": "tut",
+    "section": "후렴"
+   },
+   {
+    "at": 30,
+    "beats": 2,
+    "move": "hikick",
+    "section": "후렴"
+   },
+   {
+    "at": 32,
+    "beats": 2,
+    "move": "floor",
+    "section": "후렴"
+   },
+   {
+    "at": 34,
+    "beats": 3,
+    "move": "windmill",
+    "section": "후렴"
+   },
+   {
+    "at": 37,
+    "beats": 2,
+    "move": "hstand",
+    "section": "후렴"
+   },
+   {
+    "at": 39,
+    "beats": 1,
+    "move": "freeze",
+    "section": "후렴"
+   },
+   {
+    "at": 40,
+    "beats": 2,
+    "move": "kickout",
+    "section": "아웃트로"
+   },
+   {
+    "at": 42,
+    "beats": 2,
+    "move": "toprock",
+    "section": "아웃트로"
+   },
+   {
+    "at": 44,
+    "beats": 2,
+    "move": "dturn",
+    "section": "아웃트로"
+   },
+   {
+    "at": 46,
+    "beats": 2,
+    "move": "wide",
+    "section": "아웃트로"
+   }
+  ],
+  "Lv 5": [
+   {
+    "at": 0,
+    "beats": 2,
+    "move": "toprock",
+    "section": "인트로"
+   },
+   {
+    "at": 2,
+    "beats": 1,
+    "move": "shuffle",
+    "section": "인트로"
+   },
+   {
+    "at": 3,
+    "beats": 1,
+    "move": "jab",
+    "section": "인트로"
+   },
+   {
+    "at": 4,
+    "beats": 2,
+    "move": "dturn",
+    "section": "인트로"
+   },
+   {
+    "at": 6,
+    "beats": 2,
+    "move": "jturn",
+    "section": "인트로"
+   },
+   {
+    "at": 8,
+    "beats": 2,
+    "move": "hikick",
+    "section": "벌스"
+   },
+   {
+    "at": 10,
+    "beats": 2,
+    "move": "floor",
+    "section": "벌스"
+   },
+   {
+    "at": 12,
+    "beats": 2,
+    "move": "sixstep",
+    "section": "벌스"
+   },
+   {
+    "at": 14,
+    "beats": 3,
+    "move": "windmill",
+    "section": "벌스"
+   },
+   {
+    "at": 17,
+    "beats": 1,
+    "move": "freeze",
+    "section": "벌스"
+   },
+   {
+    "at": 18,
+    "beats": 1,
+    "move": "kickout",
+    "section": "벌스"
+   },
+   {
+    "at": 19,
+    "beats": 3,
+    "move": "hspin",
+    "section": "벌스"
+   },
+   {
+    "at": 22,
+    "beats": 2,
+    "move": "freeze",
+    "section": "벌스"
+   },
+   {
+    "at": 24,
+    "beats": 1,
+    "move": "kickout",
+    "section": "후렴"
+   },
+   {
+    "at": 25,
+    "beats": 2,
+    "move": "sixstep",
+    "section": "후렴"
+   },
+   {
+    "at": 27,
+    "beats": 3,
+    "move": "windmill",
+    "section": "후렴"
+   },
+   {
+    "at": 30,
+    "beats": 3,
+    "move": "hspin",
+    "section": "후렴"
+   },
+   {
+    "at": 33,
+    "beats": 2,
+    "move": "hstand",
+    "section": "후렴"
+   },
+   {
+    "at": 35,
+    "beats": 2,
+    "move": "freeze",
+    "section": "후렴"
+   },
+   {
+    "at": 37,
+    "beats": 1,
+    "move": "kickout",
+    "section": "후렴"
+   },
+   {
+    "at": 38,
+    "beats": 2,
+    "move": "sixstep",
+    "section": "후렴"
+   },
+   {
+    "at": 40,
+    "beats": 2,
+    "move": "toprock",
+    "section": "아웃트로"
+   },
+   {
+    "at": 42,
+    "beats": 2,
+    "move": "xkick",
+    "section": "아웃트로"
+   },
+   {
+    "at": 44,
+    "beats": 2,
+    "move": "dturn",
+    "section": "아웃트로"
+   },
+   {
+    "at": 46,
+    "beats": 2,
+    "move": "wide",
+    "section": "아웃트로"
+   }
+  ]
+ },
+ "pending": [
+  "Lv 4",
+  "Lv 5"
+ ]
+}
