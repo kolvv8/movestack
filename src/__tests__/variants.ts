@@ -6,4 +6,6 @@ type AppPatch = Partial<ReturnType<typeof useApp.getState>>;
 export const VARIANTS: Record<string, AppPatch[]> = {
   brk: [...Array.from({ length: 12 }, (_, i) => ({ rankBoard: i })), { rankSheet: true }, { rankSheet: true, rankSheetTab: 1 as const }],
   brm: Array.from({ length: 12 }, (_, i) => ({ rankBoard: i })),
+  // 설정의 크리에이터 묶음은 역할에 따라 버튼과 글이 다르다
+  mst: [{ role: 'creator' as const }],
 };

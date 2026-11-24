@@ -1,5 +1,6 @@
-import { ScreenStub } from '@/components/ScreenStub';
+import { MyHome } from '@/components/MyHome';
 
-export default function Screen() {
-  return <ScreenStub k="mfm" />;
+/** MY (팬) */
+export default function My() {
+  return <MyHome k="mfm" />;
 }

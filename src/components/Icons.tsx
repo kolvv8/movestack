@@ -105,3 +105,8 @@ export function TabIcon({ name, active }: { name: Exclude<TabKey, 'dance'>; acti
     );
   return <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: c, backgroundColor: active ? c : 'transparent' }} />;
 }
+
+/** 오른쪽 꺾쇠 (목록 줄의 들어가기 표시, 9px) */
+export function ChevronRight({ tone = 'MUT' }: { tone?: ColorName }) {
+  return <View style={{ width: 9, height: 9, borderRightWidth: 2, borderTopWidth: 2, borderColor: color[tone], transform: [{ rotate: '45deg' }], marginRight: 6 }} />;
+}

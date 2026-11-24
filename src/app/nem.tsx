@@ -1,5 +1,6 @@
-import { ScreenStub } from '@/components/ScreenStub';
+import { MyHome } from '@/components/MyHome';
 
-export default function Screen() {
-  return <ScreenStub k="nem" />;
+/** 11-3 기록 없는 MY */
+export default function MyEmpty() {
+  return <MyHome k="nem" empty />;
 }
