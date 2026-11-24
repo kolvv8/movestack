@@ -23,7 +23,9 @@
 ## 서버와 배포
 - 서버와 배포는 Render 하나에 둔다. 루트의 render.yaml(Blueprint)로 관리한다
   - API: Web Service(Node, TypeScript), REST와 WebSocket(로비, 배틀 동시 시작), 헬스 체크
-  - Postgres(사용자, 기록, 랭킹, 방, 챌린지), Key Value(방 코드, 로비 출석, 랭킹 정렬, 요청 제한), Cron Job(챌린지 마감, 주간 랭킹, 끝난 방 정리)
+  - Postgres(사용자, 기록, 랭킹, 방, 챌린지), Key Value(방 코드, 로비 출석, 랭킹 정렬, 요청 제한)
+  - Workflows(Render Workflows, TypeScript SDK `@renderinc/sdk`): 다시 시도와 단계 기록이 필요한 백그라운드 일. 기록 검증과 랭킹 반영, 챌린지 마감(최종 순위, 결승 8명, 배지, 알림), 주간 랭킹 정리, 알림 보내기, 끝난 방 정리. 영상은 다루지 않는다 (판정과 분석은 기기에서)
+  - Cron Job: Workflows는 예약 실행이 없으므로 Cron Job이 정해진 시각에 Workflows 실행을 부른다
   - 정적 사이트 둘: 웹 데모(Expo 웹 빌드), 웹(랜딩, 방 링크 대체 페이지, 딥링크 연결 파일, 약관, 개인정보 처리방침)
 - 도메인은 movestackapp.xyz. 루트는 웹, play.는 웹 데모, api.는 API. 앱 안의 링크 도메인은 설정 상수 하나로 둔다
 - 저장소는 하나(github.com/kolvv8/movestack): 루트에 Expo 앱, server/에 API, web/에 웹
@@ -33,7 +35,7 @@
 
 ## 해커톤
 - Extriver Creator-to-CEO Hackathon, 마감 2026-12-05. 파트너 크리에이터는 Tushar Shetty(디자인 예시의 Tushar)
-- 혜택: Render 크레딧, .xyz 도메인, Tin Computer(랜딩 페이지용). Best Use of Render와 Stable DevOps 가산점(확장, CI/CD, 모니터링, 복원력, 유지보수)을 노린다
+- 혜택: Render 크레딧(Workflows 포함해 활용), .xyz 도메인, Tin Computer(랜딩 페이지용), Netlify 크레딧. Best Use of Render와 Stable DevOps 가산점(확장, CI/CD, 모니터링, 복원력, 유지보수)을 노린다
 
 ## 작업 단계 (한 번에 하나씩)
 순서: 1 → 2 → 3 → 5-1 → 4 → 5-2 → 6 → 7. 5-1까지가 해커톤 판이다.
@@ -42,7 +44,7 @@
 3. 플레이 엔진: BPM 박 계산, 무브 줄, 가이드 아바타, 데모 판정, 점수, 콤보, 별, 판정 불가, 결과. 웹 데모 배포
 4. 카메라 판정: 전면 카메라, 자세 인식, 자리 잡기, 끝 자세 비교로 무브 판정
 5. 서버
-   - 5-1 (해커톤): 게스트 로그인, 기록 올리기, 랭킹, 방 코드와 로비, 방 링크 딥링크
+   - 5-1 (해커톤): 게스트 로그인, 기록 올리기(Workflows로 검증과 랭킹 반영), 랭킹, 방 코드와 로비, 방 링크 딥링크, 끝난 방 정리(Cron Job → Workflows)
    - 5-2: Apple, Google, 카카오, 이메일 로그인, 챌린지와 클립, 알림, 신고
 6. 크리에이터: 영상 올리기, 영상에서 무브 읽기, 무브 확인, 공개, 무브 팩, 인증
 7. 실시간과 운영: 스테이지, 배틀 실시간 동기화, 스택 배틀 중계, 무브 리액션, 분석 이벤트
