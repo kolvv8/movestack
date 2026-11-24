@@ -155,6 +155,9 @@ const TERMS: Record<string, string> = {
   '스택 배틀': 'Stack battle',
   '먼저 쌓은 순서': 'stacked first',
   '이번 주': 'This week',
+  // 설정에서 언어를 찾을 수 있게
+  설정: 'Settings',
+  언어: 'Language',
 };
 
 export const en: Record<string, string> = {
@@ -244,6 +247,8 @@ export const en: Record<string, string> = {
   '여기서 넘어갑니다': 'Switch here',
   '계속 추세요. 끝나고 느리게 연습할 수 있어요': 'Keep dancing. You can practice slowly after',
   '별 1개': '1 star',
+  '빠르기를 70%로 낮춰 볼까요?': 'Slow down to 70%?',
+  '원래 빠르기': 'Original tempo',
 
   // 결과
   결과: 'Results',
@@ -322,6 +327,7 @@ export const en: Record<string, string> = {
 export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   // 문장
   ['무브 {n}개 중 {n2}개를 판정했습니다. {move}는 끝 자세를 읽지 못해 점수와 만점에서 뺐습니다', "We judged {n2} of {n} moves. We couldn't read the end pose of {move}, so it was left out of your score and max score"],
+  ['무브 {n}개 중 {n2}개를 판정했습니다. {move}은 끝 자세를 읽지 못해 점수와 만점에서 뺐습니다', "We judged {n2} of {n} moves. We couldn't read the end pose of {move}, so it was left out of your score and max score"],
   ['이 차트에는 파워 무브가 {n}번 나와요', 'This chart has {n} power moves'],
   ['{section}에서 정확한 무브가 가장 적었습니다', '{section} had the fewest perfect moves'],
   ['{section}만 연습하기', 'Practice {section} only'],

@@ -21,7 +21,8 @@ export default function SafetyCheck() {
   const nav = useScreen('safe');
   const level = useApp((s) => s.level);
   const noPower = useApp((s) => s.noPower);
-  const stats = chartStats(level);
+  const songId = useApp((s) => s.songId);
+  const stats = chartStats(level, songId);
   return (
     <Screen gap={12}>
       <TopBar title="시작 전 확인" onBack={nav.back} right={`Lv ${level}`} />

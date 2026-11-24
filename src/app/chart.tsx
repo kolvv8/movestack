@@ -8,8 +8,7 @@ import { Screen } from '@/components/Screen';
 import { StatTile } from '@/components/Score';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
-import { levelSections } from '@/data/design';
-import { chartStats, featuredMoves, levelKey } from '@/data/songs';
+import { chartStats, featuredMoves, songById, songSections } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
@@ -17,19 +16,20 @@ import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
 
 /**
- * 4-2 무브 차트. 레벨을 바꾸면 구간 막대와 숫자가 함께 바뀐다. Lv 4와 Lv 5는 준비 중 화면으로.
+ * 4-2 무브 차트. 곡 고르기에서 고른 곡의 차트를 보여 준다. 레벨을 바꾸면 구간 막대와 숫자가 함께 바뀐다. Lv 4와 Lv 5는 준비 중 화면으로.
  * 시작하기는 파워 무브가 든 차트면 시작 전 확인으로, 아니면 바로 플레이 (README "시작 전 확인").
  */
 export default function MoveChart() {
   const nav = useScreen('chart');
   const level = useApp((s) => s.level);
-  const stats = chartStats(level);
-  const featured = featuredMoves(level);
+  const song = songById(useApp((s) => s.songId));
+  const stats = chartStats(level, song.id);
+  const featured = featuredMoves(level, 5, song.id);
   const start = () => (stats.power > 0 ? nav.press('safe') : nav.press('start'));
   return (
     <Screen>
       <TopBar title="무브 차트" onBack={nav.back} />
-      <SongBanner bpm={118} title="예시 곡 A" sub="약 1분, Tushar 스타일 팩" />
+      <SongBanner bpm={song.bpm} title={song.title} sub={`${song.length}, Tushar 스타일 팩`} />
       <LevelToggle
         variant="segment"
         value={[level]}
@@ -40,7 +40,7 @@ export default function MoveChart() {
         }}
       />
       <Card padding={12} style={{ paddingHorizontal: 14, gap: 8 }}>
-        <ChartStrip sections={levelSections(levelKey(level))} />
+        <ChartStrip sections={songSections(song.id, level)} />
         <View style={{ paddingTop: 8, borderTopWidth: 1, borderTopColor: color.LINE }}>
           <DifficultyLegend />
         </View>

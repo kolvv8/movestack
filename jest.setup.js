@@ -15,3 +15,22 @@ jest.mock('react-native-reanimated', () => {
     SlideOutDown: anim,
   };
 });
+
+// 음원: 테스트에서는 소리를 내지 않는다. 플레이어가 재생되지 않으므로 박 시계는 잠깐 기다린 뒤 혼자 간다
+jest.mock('expo-audio', () => {
+  const player = {
+    playing: false,
+    isLoaded: false,
+    currentTime: 0,
+    play: jest.fn(),
+    pause: jest.fn(),
+    seekTo: jest.fn(() => Promise.resolve()),
+    setPlaybackRate: jest.fn(),
+    remove: jest.fn(),
+  };
+  return {
+    __esModule: true,
+    useAudioPlayer: () => player,
+    setAudioModeAsync: jest.fn(() => Promise.resolve()),
+  };
+});

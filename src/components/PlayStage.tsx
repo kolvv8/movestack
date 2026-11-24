@@ -1,3 +1,4 @@
+import type { AudioSource } from 'expo-audio';
 import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,18 +8,17 @@ import { StarRow } from '@/components/Score';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
-import { levelBlocks, type DemoGrade, type LevelKey } from '@/data/design';
-import { cue } from '@/engine/cue';
-import { scoreBlocks } from '@/engine/score';
-import { usePlayClock } from '@/engine/usePlayClock';
-import { PoseFigure } from '@/figures/PoseFigure';
-import { poseOf } from '@/figures/pose';
 import { moveByKey } from '@/data/design';
+import { cue } from '@/engine/cue';
+import { scoreBlocks, type Grade } from '@/engine/score';
+import { judgeDemo, type Timeline } from '@/engine/timeline';
+import { usePlayback } from '@/engine/usePlayback';
+import { minePose } from '@/figures/dance';
+import { Dancer } from '@/figures/Dancer';
+import { poseOf } from '@/figures/pose';
 import { alpha, color, radius, type ColorName } from '@/theme/tokens';
 
-const GRADE_TEXT: Record<DemoGrade, string> = { a: '정확', b: '근접', c: '어긋남', d: '놓침' };
-/** 데모 판정에 따라 내 아바타가 끝 자세를 얼마나 따라갔는지 */
-const AMOUNT: Record<DemoGrade, number> = { a: 1, b: 0.8, c: 0.55, d: 0.15 };
+const GRADE_TEXT: Record<Grade, string> = { a: '정확', b: '근접', c: '어긋남', d: '놓침', u: '판정 불가' };
 /** 배틀 플레이의 다른 참가자: 이름, 내 점수 대비 배율, 점 색 (2단계 예시) */
 const RIVALS: [string, number, ColorName][] = [
   ['나', 1, 'ACC'],
@@ -53,38 +53,50 @@ function SmallPill({ label }: { label: string }) {
   );
 }
 
+type Props = {
+  timeline: Timeline;
+  bpm: number;
+  source: AudioSource | null;
+  /** 빠르기 (구간 연습 70%, 85%) */
+  rate?: number;
+  /** 개발용 빨리 끝내기 */
+  endBeat?: number;
+  pills: string[];
+  onBack: () => void;
+  onJudge?: (i: number, grade: Grade, grades: readonly Grade[]) => void;
+  onEnd: (grades: Grade[]) => void;
+  side?: ReactNode;
+  battle?: boolean;
+};
+
 /**
  * 플레이 화면 (4-5 플레이, 3-3 배틀 플레이가 함께 쓴다).
- * 박에 맞춰 지금 무브가 바뀌고, 무브가 끝날 때 판정이 잠깐 뜨며, 점수와 콤보가 쌓인다.
- * 2단계는 데모 판정(charts.json demoGrade)이고, 가이드 아바타의 움직임과 카메라 판정은 3단계와 4단계에서 붙인다.
+ * 음원과 박 시계에 맞춰 지금 무브가 바뀌고, 무브가 끝날 때 판정이 잠깐 뜨며, 점수와 콤보가 쌓인다.
+ * 가이드와 내 아바타는 끝 자세 사이를 이어 움직인다. 판정은 데모 판정(4단계에서 카메라 판정으로 바꾼다).
  */
-export function PlayStage({ level, onBack, pills, side, battle }: { level: number; onBack: () => void; pills: string[]; side?: ReactNode; battle?: boolean }) {
+export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onBack, onJudge, onEnd, side, battle }: Props) {
   const { top, rawBottom } = useScreenInsets();
-  const lk = `Lv ${level}` as LevelKey;
-  const blocks = useMemo(() => levelBlocks(lk), [lk]);
-  const clockBlocks = useMemo(() => blocks.map((b) => ({ at: b.at, beats: b.beats, pose: poseOf(moveByKey[b.move]!) })), [blocks]);
+  const blocks = timeline.blocks;
+  const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, endBeat, judge: judgeDemo, onJudge, onEnd });
+  const { idx, fresh, left, hold, judged, grades } = state;
   const lane: LaneBlock[] = useMemo(() => blocks.map((b) => ({ at: b.at, beats: b.beats, move: b.move, name: b.name, difficulty: b.difficulty })), [blocks]);
-  const scored = useMemo(() => blocks.map((b) => ({ difficulty: b.difficulty, section: b.section, grade: b.demoGrade ?? ('a' as DemoGrade) })), [blocks]);
-  const clock = usePlayClock(clockBlocks, 118);
-  const { idx, fresh, left, hold } = clock;
+  const guide = useMemo(() => blocks.map((b) => poseOf(moveByKey[b.move]!)), [blocks]);
+  // 내 아바타는 판정이 나쁠수록 끝 자세를 덜 따라간다 (판정 전 무브는 지금 빠르기의 데모 판정으로)
+  const mine = useMemo(() => blocks.map((b, i) => minePose(guide[i]!, grades[i] ?? judgeDemo(b, rate))), [blocks, guide, grades, rate]);
+  const scored = useMemo(() => blocks.map((b, i) => ({ difficulty: b.difficulty, section: b.section, grade: grades[i] ?? b.grade })), [blocks, grades]);
+  const sc = useMemo(() => scoreBlocks(scored, judged), [scored, judged]);
   const bk = blocks[idx]!;
-  const nx = blocks[(idx + 1) % blocks.length]!;
-  const last = idx > 0 ? scored[idx - 1] : undefined;
-  const sc = useMemo(() => scoreBlocks(scored, idx), [scored, idx]);
+  const nx = blocks[idx + 1];
+  const last = idx > 0 ? grades[idx - 1] : undefined;
   const judgeOn = fresh && !!last;
-  const g = (last?.grade ?? 'a') as DemoGrade;
-  const nowCue = cue(poseOf(moveByKey[bk.move]!));
-  const nextCue = cue(poseOf(moveByKey[nx.move]!));
-  const soon = nextCue.icons.length > 0 && left <= 2;
-  const myPose = useMemo(() => {
-    const p = poseOf(moveByKey[bk.move]!);
-    return p;
-  }, [bk.move]);
-  const mineAmount = AMOUNT[scored[idx]?.grade as DemoGrade] ?? 1;
+  const g: Grade = last ?? 'a';
+  const nowCue = cue(guide[idx]!);
+  const nextCue = nx ? cue(guide[idx + 1]!) : null;
+  const soon = !!nextCue && nextCue.icons.length > 0 && left <= 2;
   const glow = judgeOn ? (g === 'a' ? color.ACL : g === 'b' ? alpha('WHITE', 0.75) : alpha('WHITE', 0.18)) : null;
-  const prog = Math.round((bk.at / clock.total) * 100);
+  const prog = state.prog;
   // 어긋남이나 놓침이 두 번 이어지면 멈추지 말고 계속 추라고 알린다
-  const missed = (i: number) => scored[i]?.grade === 'c' || scored[i]?.grade === 'd';
+  const missed = (i: number) => grades[i] === 'c' || grades[i] === 'd';
   const nudge = idx > 1 && missed(idx - 1) && missed(idx - 2);
   const bottom = Math.max(rawBottom, 34) + 10;
 
@@ -192,13 +204,13 @@ export function PlayStage({ level, onBack, pills, side, battle }: { level: numbe
               곧
             </Txt>
             <Txt size={15} lh={1.2} color="WHITE">
-              {nextCue.short}
+              {nextCue?.short}
             </Txt>
           </View>
         ) : null}
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 64, top: top + (battle ? 278 : 282) }}>
-        <PoseFigure move={bk.move} height={330} tone="WHITE" />
+        <Dancer playback={playback} blocks={blocks} targets={guide} trs={trs} height={330} tone="WHITE" />
       </View>
       {side ?? (
         <View style={{ position: 'absolute', right: 20, top: top + (battle ? 152 : 160), zIndex: 3, width: 104, height: 136, borderRadius: radius.r14, backgroundColor: color.DK, borderWidth: 2, borderColor: color.CHIP, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
@@ -207,7 +219,7 @@ export function PlayStage({ level, onBack, pills, side, battle }: { level: numbe
               내 카메라
             </Txt>
           </View>
-          <PoseFigure pose={myPose} amount={mineAmount} height={100} tone="ME" mark="WHITE" />
+          <Dancer playback={playback} blocks={blocks} targets={mine} trs={trs} height={100} tone="ME" mark="WHITE" />
         </View>
       )}
       <View style={{ position: 'absolute', left: 20, right: 20, bottom, zIndex: 4, gap: 6 }}>
@@ -230,14 +242,18 @@ export function PlayStage({ level, onBack, pills, side, battle }: { level: numbe
               {hold ? '유지' : '이동'}
             </Txt>
           </View>
-          <Txt size={13} color="DMU" style={{ marginLeft: 'auto' }}>
-            다음
-          </Txt>
-          <Txt size={13} color="WHITE">
-            {nx.name}
-          </Txt>
+          {nx ? (
+            <>
+              <Txt size={13} color="DMU" style={{ marginLeft: 'auto' }}>
+                다음
+              </Txt>
+              <Txt size={13} color="WHITE">
+                {nx.name}
+              </Txt>
+            </>
+          ) : null}
         </View>
-        <MoveLane blocks={lane} beat={clock.beat} total={clock.total} idx={idx} />
+        <MoveLane blocks={lane} playback={playback} total={timeline.total} idx={idx} />
       </View>
     </VideoPlaceholder>
   );

@@ -42,27 +42,33 @@ export function BottomSheet({ visible, onClose, children }: { visible: boolean; 
   );
 }
 
-type ToastState = { message: string | null; show: (message: string, opts?: { keepOnNavigate?: boolean }) => void; hide: () => void };
+type ToastOptions = {
+  keepOnNavigate?: boolean;
+  /** 누르면 할 일 (예: 구간 연습의 "빠르기를 70%로 낮춰 볼까요?"). 누를 수 있는 알림 띠는 누를 시간을 주려고 3초 둔다 */
+  action?: () => void;
+};
+type ToastState = { message: string | null; action: (() => void) | null; show: (message: string, opts?: ToastOptions) => void; hide: () => void };
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** 알림 띠 상태. 1.8초 뒤 사라진다. keep이면 바로 다음 화면 이동 한 번은 살아남는다 */
 export const useToast = create<ToastState & { keep: boolean }>((set) => ({
   message: null,
+  action: null,
   keep: false,
   show: (message, opts) => {
     clearTimeout(timer);
-    set({ message, keep: !!opts?.keepOnNavigate });
-    timer = setTimeout(() => set({ message: null, keep: false }), 1800);
+    set({ message, action: opts?.action ?? null, keep: !!opts?.keepOnNavigate });
+    timer = setTimeout(() => set({ message: null, action: null, keep: false }), opts?.action ? 3000 : 1800);
   },
   hide: () => {
     clearTimeout(timer);
-    set({ message: null, keep: false });
+    set({ message: null, action: null, keep: false });
   },
 }));
 
-/** 아무 곳에서나 알림 띠를 띄운다. 화면을 옮기면서 띄울 때는 keepOnNavigate */
-export const toast = (message: string, opts?: { keepOnNavigate?: boolean }) => useToast.getState().show(message, opts);
+/** 아무 곳에서나 알림 띠를 띄운다. 화면을 옮기면서 띄울 때는 keepOnNavigate, 누르게 하려면 action */
+export const toast = (message: string, opts?: ToastOptions) => useToast.getState().show(message, opts);
 
 /**
  * 알림 띠: 폰 화면 아래 120, 좌우 40, 최소 높이 48, 모서리 16, INK 바탕 흰 글 15, 가운데 정렬.
@@ -70,6 +76,7 @@ export const toast = (message: string, opts?: { keepOnNavigate?: boolean }) => u
  */
 export function ToastHost() {
   const message = useToast((s) => s.message);
+  const action = useToast((s) => s.action);
   const pathname = usePathname();
   useEffect(() => {
     const s = useToast.getState();
@@ -81,7 +88,7 @@ export function ToastHost() {
     <Animated.View
       entering={FadeIn.duration(140)}
       exiting={FadeOut.duration(140)}
-      pointerEvents="none"
+      pointerEvents={action ? 'auto' : 'none'}
       accessibilityLiveRegion="polite"
       style={{
         position: 'absolute',
@@ -99,9 +106,25 @@ export function ToastHost() {
         justifyContent: 'center',
       }}
     >
-      <Txt size={15} lh={1.4} color="WHITE" align="center">
-        {message}
-      </Txt>
+      {action ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr(message)}
+          onPress={() => {
+            action();
+            useToast.getState().hide();
+          }}
+          style={{ minHeight: 44, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Txt size={15} lh={1.4} color="WHITE" align="center">
+            {message}
+          </Txt>
+        </Pressable>
+      ) : (
+        <Txt size={15} lh={1.4} color="WHITE" align="center">
+          {message}
+        </Txt>
+      )}
     </Animated.View>
   );
 }

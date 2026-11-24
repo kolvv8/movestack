@@ -4,30 +4,10 @@ import { Card, DarkCard } from '@/components/Card';
 import { DifficultyFill } from '@/components/Move';
 import { StarRow } from '@/components/Score';
 import { Txt } from '@/components/Txt';
-import { levelBlocks, type LevelKey, type SectionName } from '@/data/design';
-import { GRADE_NAME, scoreBlocks, SECTIONS, type Grade, type ScoreResult } from '@/engine/score';
+import { GRADE_NAME, SECTIONS, type Grade, type ScoreResult } from '@/engine/score';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { tr } from '@/i18n';
 import { color, radius, type Difficulty } from '@/theme/tokens';
-
-/** 결과 요약: 데모 판정으로 매긴 점수, 다시 볼 무브(나쁜 판정 먼저, 차트 순서), 정확한 무브가 가장 적은 구간 */
-export function demoResult(level: number) {
-  const blocks = levelBlocks(`Lv ${level}` as LevelKey);
-  const graded = blocks.map((b) => ({ ...b, grade: (b.demoGrade ?? 'a') as Grade }));
-  const r = scoreBlocks(graded);
-  const rank: Record<Grade, number> = { d: 0, u: 1, c: 2, b: 3, a: 9 };
-  const review = graded
-    .map((b, i) => ({ ...b, i }))
-    .filter((b) => b.grade !== 'a')
-    .sort((a, b) => rank[a.grade] - rank[b.grade] || a.i - b.i)
-    .slice(0, 2);
-  const weakest = SECTIONS.reduce((w, s) => {
-    const [ok, n] = r.sections[s];
-    const [wok, wn] = r.sections[w];
-    return n && ok / n < (wn ? wok / wn : 1) ? s : w;
-  }, SECTIONS[0] as SectionName);
-  return { r, review, weakest };
-}
 
 /** 점수 카드: 곡 이름, 큰 점수, 별, 최고 콤보와 판정 수 */
 export function ScoreCard({ title, score, stars, stats }: { title: string; score: number; stars: number; stats: [string, string][] }) {

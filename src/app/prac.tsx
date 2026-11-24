@@ -9,7 +9,8 @@ import { Screen } from '@/components/Screen';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
-import { levelBlocks, type LevelKey } from '@/data/design';
+import { songBlocks } from '@/data/songs';
+import type { PracticeKind } from '@/engine/timeline';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
@@ -17,17 +18,25 @@ import { color, radius, shadow } from '@/theme/tokens';
 
 const ORDINAL = ['첫 번째', '두 번째', '세 번째', '네 번째', '다섯 번째', '여섯 번째', '일곱 번째', '여덟 번째', '아홉 번째', '열 번째'];
 
-/** 5-3 구간 연습. 구간의 무브를 고르고 느린 빠르기로 반복한 뒤 다시 플레이로 */
+/**
+ * 5-3 구간 연습. 구간의 무브를 고르고 고른 빠르기로 되풀이한다 (플레이 화면에서 추고 여기로 돌아온다).
+ * 같은 무브를 3번 연속 어긋나거나 놓치면 플레이 중에 "빠르기를 70%로 낮춰 볼까요?" 알림 띠가 뜨고, 누르면 70%로 바뀐다.
+ */
 export default function SectionPractice() {
   const nav = useScreen('prac');
   const level = useApp((s) => s.level);
+  const songId = useApp((s) => s.songId);
   const section = useApp((s) => s.focusSection) ?? '후렴';
   const focus = useApp((s) => s.focusMove);
-  const blocks = levelBlocks(`Lv ${level}` as LevelKey).filter((b) => b.section === section);
+  const speed = useApp((s) => s.practiceSpeed);
+  const blocks = songBlocks(songId, level).filter((b) => b.section === section);
   const first = focus ? blocks.findIndex((b) => b.move === focus) : -1;
   const hardest = blocks.reduce((best, b, i) => (b.difficulty > (blocks[best]?.difficulty ?? 0) ? i : best), 0);
   const [sel, setSel] = useState(first >= 0 ? first : hardest);
-  const [speed, setSpeed] = useState(0);
+  const practice = (kind: PracticeKind) => {
+    useApp.getState().set({ practice: { section, sel, kind } });
+    nav.press('start');
+  };
   const b = blocks[sel] ?? blocks[0]!;
   const prev = sel > 0 ? blocks[sel - 1] : undefined;
   return (
@@ -66,7 +75,7 @@ export default function SectionPractice() {
       <Txt size={13} color="MUT">
         빠르기
       </Txt>
-      <Segmented options={['70%', '85%', '원래 빠르기']} value={speed} onChange={setSpeed} />
+      <Segmented options={['70%', '85%', '원래 빠르기']} value={speed} onChange={(v) => useApp.getState().set({ practiceSpeed: v as 0 | 1 | 2 })} />
       <View style={{ borderRadius: radius.r16, backgroundColor: color.SOFT, paddingVertical: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Badge label="무브 팁" />
         <Txt size={14} lh={1.35} style={{ flex: 1 }}>
@@ -74,10 +83,10 @@ export default function SectionPractice() {
         </Txt>
       </View>
       <BottomCTA
-        primary={{ label: '이 무브 4번 반복', onPress: () => nav.press('start') }}
+        primary={{ label: '이 무브 4번 반복', onPress: () => practice('repeat') }}
         secondary={[
-          { label: '앞뒤 무브와 이어서', onPress: () => nav.press('start') },
-          { label: '구간 전체', onPress: () => nav.press('start') },
+          { label: '앞뒤 무브와 이어서', onPress: () => practice('link') },
+          { label: '구간 전체', onPress: () => practice('section') },
         ]}
       />
     </Screen>

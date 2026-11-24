@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { moveByKey } from '@/data/design';
 import { color, type ColorName } from '@/theme/tokens';
 
-import { IDLE, mix, poseOf, SPECIAL_POSES, tree, type Pose } from './pose';
+import { IDLE, mix, poseOf, SPECIAL_POSES, tree, type Figure, type Pose } from './pose';
 
 type Props = {
   /** 무브 키 (moves.json) 또는 자세 배열 */
@@ -21,14 +21,8 @@ type Props = {
 
 const LIGHT_BODIES: ColorName[] = ['WHITE', 'CARD', 'BG', 'GRY', 'DMU'];
 
-/** 무브 끝 자세 그림 (막대와 원). 멈춘 그림이고, 움직이는 아바타는 3단계에서 만든다 */
-export const PoseFigure = memo(function PoseFigure({ move, pose, amount, height, tone = 'INK', mark }: Props) {
-  const fig = useMemo(() => {
-    const m = move ? moveByKey[move] : undefined;
-    let p = pose ?? (m ? poseOf(m) : (move && SPECIAL_POSES[move]) || IDLE);
-    if (amount != null) p = mix(IDLE, p, amount);
-    return tree(p, height, { mark: !!mark });
-  }, [move, pose, amount, height, mark]);
+/** 그림 조각을 그린다 (멈춘 그림과 움직이는 아바타가 함께 쓴다) */
+export function FigureView({ fig, tone = 'INK', mark }: { fig: Figure; tone?: ColorName; mark?: ColorName }) {
   const body = color[tone];
   const face = color[LIGHT_BODIES.includes(tone) ? 'DK' : 'WHITE'];
   const fills = { body, face, mark: mark ? color[mark] : body };
@@ -62,4 +56,15 @@ export const PoseFigure = memo(function PoseFigure({ move, pose, amount, height,
         ))}
     </View>
   );
+}
+
+/** 무브 끝 자세 그림 (막대와 원). 멈춘 그림이고, 움직이는 아바타는 Dancer */
+export const PoseFigure = memo(function PoseFigure({ move, pose, amount, height, tone = 'INK', mark }: Props) {
+  const fig = useMemo(() => {
+    const m = move ? moveByKey[move] : undefined;
+    let p = pose ?? (m ? poseOf(m) : (move && SPECIAL_POSES[move]) || IDLE);
+    if (amount != null) p = mix(IDLE, p, amount);
+    return tree(p, height, { mark: !!mark });
+  }, [move, pose, amount, height, mark]);
+  return <FigureView fig={fig} tone={tone} mark={mark} />;
 });

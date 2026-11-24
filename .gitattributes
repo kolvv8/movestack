@@ -5,3 +5,4 @@
 *.otf binary
 *.task binary
 *.tflite binary
+*.mp3 binary
