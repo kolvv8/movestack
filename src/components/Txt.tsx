@@ -20,7 +20,8 @@ export function Txt({ size = 15, color: c = 'INK', lh, track = 0, align, style, 
   const ratio = lh ?? (size >= 18 ? 1.2 : 1.45);
   // 문자열은 문구 표에서 지금 언어로 바꾼다 (표에 없으면 그대로)
   const lang = useLang((s) => s.lang);
-  const text = typeof children === 'string' ? tr(children, lang) : children;
+  const flat = Array.isArray(children) && children.every((c) => typeof c === 'string' || typeof c === 'number') ? children.join('') : children;
+  const text = typeof flat === 'string' ? tr(flat, lang) : flat;
   return (
     <Text
       maxFontSizeMultiplier={maxFontSizeMultiplier}

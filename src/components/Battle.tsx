@@ -7,6 +7,7 @@ import { ChartLine } from '@/components/Move';
 import { Avatar } from '@/components/People';
 import { StarRow } from '@/components/Score';
 import { Txt } from '@/components/Txt';
+import { tr, useLang } from '@/i18n';
 import { levelBlocks } from '@/data/design';
 import { DEMO_ROOM, roomLink } from '@/config';
 import { color, radius, shadow, type ColorName } from '@/theme/tokens';
@@ -19,12 +20,15 @@ export const HARIN: Player = { letter: '하', name: '하린', tone: 'AV2' };
 export const DOYUN: Player = { letter: '도', name: '도윤', tone: 'AV3' };
 
 /** 참가자 칸: 아바타, 이름, 상태 꼬리표 (준비되면 INK, 아니면 점선) */
-export function PlayerTile({ p, status, ready }: { p: Player; status: string; ready: boolean }) {
+export function PlayerTile({ p, status, ready, compact }: { p: Player; status: string; ready: boolean; compact?: boolean }) {
+  // 세 칸으로 좁게 놓일 때 영어 이름처럼 긴 이름은 조금 작게
+  const lang = useLang((s) => s.lang);
+  const small = compact && tr(p.name, lang).length > 3;
   return (
     <View style={{ flex: 1, minWidth: 0, height: 92, borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, boxShadow: shadow.card, padding: 12, justifyContent: 'space-between' }}>
-      <Row gap={10}>
-        <Avatar letter={p.letter} tone={p.tone} />
-        <Txt size={18} numberOfLines={1}>
+      <Row gap={small ? 8 : 10}>
+        <Avatar letter={p.letter} tone={p.tone} size={small ? 32 : 36} />
+        <Txt size={small ? 16 : 18} numberOfLines={1} style={{ flexShrink: 1 }}>
           {p.name}
         </Txt>
       </Row>

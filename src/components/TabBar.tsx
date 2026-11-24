@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlayTriangle, TabIcon, type TabKey } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, radius, shadow } from '@/theme/tokens';
 
 const TABS: { key: TabKey; label: string }[] = [
@@ -45,7 +46,7 @@ export function TabBar({ active, onPress }: { active: TabKey | null; onPress: (k
             key={key}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={label}
+            accessibilityLabel={label && tr(label)}
             onPress={() => onPress(key)}
             style={{ flex: 1, height: 54, alignItems: 'center', justifyContent: key === 'dance' ? 'flex-end' : 'center', gap: key === 'dance' ? 3 : 5 }}
           >

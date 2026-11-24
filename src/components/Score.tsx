@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, radius, type ColorName, type FontSize } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -10,7 +11,7 @@ export function StarRow({ count, tone = 'dark', size = 11 }: { count: number; to
   const on: ColorName = tone === 'dark' ? 'ACL' : 'ACC';
   const off: ColorName = tone === 'dark' ? 'CHIP' : 'GRY';
   return (
-    <View accessibilityLabel={`별 ${count}개`} style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 3 }}>
+    <View accessibilityLabel={tr(`별 ${count}개`)} style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 3 }}>
       {[1, 2, 3, 4, 5].map((n) => (
         <View key={n} style={{ width: size, height: size, borderRadius: radius.r3, backgroundColor: color[n <= count ? on : off], transform: [{ rotate: '45deg' }] }} />
       ))}

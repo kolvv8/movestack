@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import { color, type ColorName } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 type Props = {
   a: ColorName;
@@ -65,7 +66,7 @@ export function VideoBox({ height, left, right, style, radiusSize = 20 }: { heig
     <VideoPlaceholder tone="dark" style={[{ height, borderRadius: radiusSize, alignItems: 'center', justifyContent: 'center' }, style]}>
       {left ? <View style={{ position: 'absolute', left: 12, top: 12, zIndex: 5 }}>{left}</View> : null}
       {right ? <View style={{ position: 'absolute', right: 12, top: 12, zIndex: 5 }}>{right}</View> : null}
-      <View accessibilityRole="button" accessibilityLabel="재생" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
+      <View accessibilityRole="button" accessibilityLabel={tr('재생')} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 0, height: 0, borderLeftWidth: 17, borderTopWidth: 11, borderBottomWidth: 11, borderLeftColor: color.INK, borderTopColor: 'transparent', borderBottomColor: 'transparent', marginLeft: 4 }} />
       </View>
     </VideoPlaceholder>

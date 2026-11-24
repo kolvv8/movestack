@@ -11,6 +11,7 @@ import { Txt } from '@/components/Txt';
 import { levelSections } from '@/data/design';
 import { chartStats, featuredMoves, levelKey } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
+import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
@@ -54,7 +55,7 @@ export default function MoveChart() {
       </Txt>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {featured.map((m) => (
-          <Pressable key={m.move} accessibilityRole="button" accessibilityLabel={m.name} onPress={() => (useApp.getState().set({ focusMove: m.move }), nav.press('learn'))} style={{ flex: 1, minWidth: 0 }}>
+          <Pressable key={m.move} accessibilityRole="button" accessibilityLabel={tr(m.name)} onPress={() => (useApp.getState().set({ focusMove: m.move }), nav.press('learn'))} style={{ flex: 1, minWidth: 0 }}>
             <DifficultyFill difficulty={m.difficulty} style={{ height: 84, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={m.move} height={72} tone={m.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>

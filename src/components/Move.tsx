@@ -3,6 +3,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Stripes } from '@/components/Stripes';
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, difficultyColor, difficultyName, radius, shadow, type Difficulty } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -69,7 +70,7 @@ export function MoveTile({
   };
   if (!onPress) return <View style={box}>{body}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={({ pressed }) => [box, { opacity: pressed ? 0.8 : 1 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={name && tr(name)} onPress={onPress} style={({ pressed }) => [box, { opacity: pressed ? 0.8 : 1 }]}>
       {body}
     </Pressable>
   );

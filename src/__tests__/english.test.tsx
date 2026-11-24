@@ -1,0 +1,124 @@
+/**
+ * 영어판 테스트: 핵심 흐름(시작, 홈, 곡 고르기, 무브 차트, 플레이, 결과, 로비, 랭킹) 화면을 영어로 그리면
+ * 한글이 하나도 남지 않는다. 시트와 화면 안 탭, 박에 따라 바뀌는 글까지 열어 본다.
+ * 영어 문구에도 디자인 규칙(가운뎃점 금지, 용어)을 지킨다.
+ */
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import fs from 'fs';
+import path from 'path';
+import type { ReactElement } from 'react';
+import type { ReactTestRendererJSON } from 'react-test-renderer';
+
+import { useToast } from '@/components/Overlay';
+import { screenByKey } from '@/data/design';
+import { CORE_SCREENS, en, EN_PATTERNS } from '@/i18n/en';
+import { tr, useLang } from '@/i18n';
+import { useApp } from '@/state/app';
+
+import { VARIANTS } from './variants';
+
+jest.mock('expo-router', () => {
+  const React = require('react');
+  return {
+    router: { push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() },
+    useFocusEffect: (cb: () => void | (() => void)) => React.useEffect(cb, [cb]),
+    usePathname: () => '/',
+    useLocalSearchParams: () => ({}),
+    Redirect: () => null,
+  };
+});
+
+const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/;
+
+/** 화면에 그려진 글: 글자, 입력칸 안내 글과 값, 읽어 주는 이름 */
+function texts(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null, out: Set<string>) {
+  if (!node) return;
+  if (Array.isArray(node)) return node.forEach((n) => texts(n, out));
+  const p = node.props as Record<string, unknown>;
+  for (const k of ['placeholder', 'accessibilityLabel', 'aria-label', 'value']) if (typeof p[k] === 'string') out.add(p[k] as string);
+  for (const c of node.children ?? []) {
+    if (typeof c === 'string') out.add(c);
+    else texts(c, out);
+  }
+}
+
+/** 박에 따라 글이 바뀌는 화면 (48박, 약 24초) */
+const TIMED = ['play'];
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  useApp.getState().reset();
+  useApp.getState().set({ hasRecord: true });
+  useToast.getState().hide();
+  useLang.getState().setLang('en');
+});
+afterEach(() => {
+  jest.useRealTimers();
+  useLang.getState().setLang('ko');
+});
+
+const found: Record<string, string[]> = {};
+
+describe.each(CORE_SCREENS.map((k) => [k] as const))('%s 영어', (key) => {
+  it('한글이 남지 않는다', async () => {
+    const def = screenByKey[key]!;
+    const Comp = require(`@/app/${key}`).default as () => ReactElement;
+    const seen = new Set<string>();
+    const grab = () => {
+      texts(screen.toJSON(), seen);
+      const m = useToast.getState().message;
+      if (m) seen.add(tr(m));
+    };
+    let mounted = await render(<Comp />);
+    grab();
+    for (const v of VARIANTS[key] ?? []) {
+      await mounted.unmount();
+      useApp.getState().set(v);
+      mounted = await render(<Comp />);
+      grab();
+    }
+    // 시트와 탭을 여는 버튼, 알림 띠를 띄우는 버튼을 눌러 본다 (화면을 떠나는 버튼은 라우터가 가짜라 그대로 남는다)
+    for (const b of def.buttons.filter((x) => /^(lgN|sheet|cs\d|st\d|mt\d|rk\d+|rkC|rc\d+|t\d+)$/.test(x.to))) {
+      const label = tr(b.label);
+      const el = [...screen.queryAllByText(label, { exact: true }), ...screen.queryAllByLabelText(label, { exact: true })][0];
+      if (!el) continue;
+      await fireEvent.press(el);
+      grab();
+    }
+    if (TIMED.includes(key)) {
+      for (let t = 0; t < 24000; t += 400) {
+        await act(async () => {
+          jest.advanceTimersByTime(400);
+        });
+        grab();
+      }
+    }
+    const left = [...seen].filter((s) => HANGUL.test(s)).sort();
+    found[key] = left;
+    expect(left).toEqual([]);
+  });
+});
+
+afterAll(() => {
+  if (process.env.DUMP_EN) fs.writeFileSync(path.resolve(process.env.DUMP_EN), JSON.stringify(found, null, 1));
+});
+
+describe('영어 문구 규칙', () => {
+  const values = [...Object.values(en), ...EN_PATTERNS.map(([, v]) => v)];
+  it('가운뎃점이 없다', () => {
+    const MIDDOT = String.fromCharCode(0xb7);
+    expect(values.filter((v) => v.includes(MIDDOT))).toEqual([]);
+  });
+  it('용어: dance chart, step chart 대신 move chart, part 대신 section', () => {
+    expect(values.filter((v) => /dance chart|step chart|\bparts?\b/i.test(v))).toEqual([]);
+  });
+  it('영어 문구에 한글이 섞이지 않는다', () => {
+    expect(values.filter((v) => HANGUL.test(v))).toEqual([]);
+  });
+  it('틀 문구는 자리 표시가 원문과 같다', () => {
+    for (const [ko, enText] of EN_PATTERNS) {
+      const names = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
+      expect(names(enText)).toBe(names(ko));
+    }
+  });
+});

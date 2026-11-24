@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Check } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, radius, shadow } from '@/theme/tokens';
 
 /** 분할 버튼: 높이 44~48, 안쪽 4, 모서리 14, SEG 바탕. 선택한 칸은 CARD 바탕과 작은 그림자 */
@@ -83,7 +84,7 @@ export function LevelToggle({
             key={lv}
             accessibilityRole="button"
             accessibilityState={{ selected: on, disabled: off }}
-            accessibilityLabel={`Lv ${lv}${off ? ', 준비 중' : ''}`}
+            accessibilityLabel={tr(`Lv ${lv}${off ? ', 준비 중' : ''}`)}
             onPress={() => press(lv)}
             style={{
               flex: 1,
@@ -137,7 +138,7 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
-      accessibilityLabel={label}
+      accessibilityLabel={label && tr(label)}
       onPress={() => onChange(!value)}
       hitSlop={7}
       style={{
@@ -162,7 +163,7 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value }}
-      accessibilityLabel={label}
+      accessibilityLabel={label && tr(label)}
       onPress={() => onChange(!value)}
       hitSlop={11}
       style={{
@@ -187,7 +188,7 @@ export function OptionCard({ title, desc, selected, onPress }: { title: string; 
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={title}
+      accessibilityLabel={tr(title)}
       onPress={onPress}
       style={{ minHeight: 70, borderRadius: radius.r16, backgroundColor: color.CARD, borderWidth: selected ? 2 : 1, borderColor: color[selected ? 'ACC' : 'LINE'], paddingVertical: selected ? 9 : 10, paddingHorizontal: selected ? 13 : 14, flexDirection: 'row', alignItems: 'center', gap: 12, boxShadow: selected ? shadow.card : undefined }}
     >

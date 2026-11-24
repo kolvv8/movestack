@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { Chevron } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, layout } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -12,7 +13,7 @@ export function BackButton({ onPress, tone = 'light' }: { onPress: () => void; t
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="뒤로"
+      accessibilityLabel={tr('뒤로')}
       onPress={onPress}
       style={({ pressed }) => ({
         width: layout.touch,

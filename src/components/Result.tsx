@@ -7,6 +7,7 @@ import { Txt } from '@/components/Txt';
 import { levelBlocks, type LevelKey, type SectionName } from '@/data/design';
 import { GRADE_NAME, scoreBlocks, SECTIONS, type Grade, type ScoreResult } from '@/engine/score';
 import { PoseFigure } from '@/figures/PoseFigure';
+import { tr } from '@/i18n';
 import { color, radius, type Difficulty } from '@/theme/tokens';
 
 /** 결과 요약: 데모 판정으로 매긴 점수, 다시 볼 무브(나쁜 판정 먼저, 차트 순서), 정확한 무브가 가장 적은 구간 */
@@ -90,7 +91,7 @@ export function SectionBars({ sections }: { sections: ScoreResult['sections'] })
 /** 다시 볼 무브 카드 */
 export function ReviewCard({ move, name, difficulty, grade, section, onPress }: { move: string; name: string; difficulty: Difficulty; grade: Grade; section: string; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, opacity: pressed ? 0.85 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={tr(name)} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, opacity: pressed ? 0.85 : 1 })}>
       <Card r={16} padding={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {grade === 'u' ? (
           <View style={{ width: 56, height: 64, borderRadius: radius.r10, backgroundColor: color.GRY, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>

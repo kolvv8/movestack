@@ -5,6 +5,7 @@ import { DifficultyFill } from '@/components/Move';
 import { Txt } from '@/components/Txt';
 import { moveByKey } from '@/data/design';
 import { PoseFigure } from '@/figures/PoseFigure';
+import { tr } from '@/i18n';
 import { color, difficultyColor, radius, shadow } from '@/theme/tokens';
 
 /** 지금까지 쌓인 무브 (예시) */
@@ -64,7 +65,7 @@ export function StackPlayers() {
               탈락
             </Txt>
           ) : (
-            <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={`남은 기회 ${lives}`}>
+            <View style={{ flexDirection: 'row', gap: 4 }} accessibilityLabel={tr(`남은 기회 ${lives}`)}>
               {[0, 1].map((i) => (
                 <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i < lives ? color.ACC : 'transparent', borderWidth: i < lives ? 0 : 1.5, borderColor: color.DASH }} />
               ))}

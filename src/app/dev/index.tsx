@@ -10,6 +10,7 @@ import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { screens } from '@/data/design';
+import { useLang } from '@/i18n';
 import { go } from '@/nav/actions';
 import type { ScreenKey } from '@/nav/screenKeys';
 import { useApp, type Failure } from '@/state/app';
@@ -56,6 +57,7 @@ const FAILURE_LABEL: Record<Failure, string> = { none: '정상', body: '전신 �
 /** 개발 메뉴: 상황 고르기, 역할 바꾸기, 화면 70장 바로 가기, 컴포넌트 모음 */
 export default function DevMenu() {
   const s = useApp();
+  const { lang, setLang } = useLang();
   const groups = [...new Set(screens.map((x) => x.group))];
   return (
     <Screen>
@@ -74,6 +76,7 @@ export default function DevMenu() {
       <ListCard>
         <ListRow first label="크리에이터 화면" right={<Toggle value={s.role === 'creator'} onChange={(v) => s.set({ role: v ? 'creator' : 'fan' })} />} />
         <ListRow label="플레이 빨리 끝내기 (16박)" right={<Toggle value={s.quick} onChange={(v) => s.set({ quick: v })} />} />
+        <ListRow label="영어 (핵심 흐름)" right={<Toggle value={lang === 'en'} onChange={(v) => setLang(v ? 'en' : 'ko')} />} />
       </ListCard>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <SmallButton label="처음부터" onPress={() => (s.reset(), go('spl', 'replace'))} />

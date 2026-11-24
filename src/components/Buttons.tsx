@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -20,7 +21,7 @@ export function PrimaryButton({ label, onPress, disabled, style, a11yLabel, ink 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={a11yLabel}
+      accessibilityLabel={a11yLabel && tr(a11yLabel)}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -51,7 +52,7 @@ export function SecondaryButton({ label, onPress, disabled, style, tone = 'light
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={a11yLabel}
+      accessibilityLabel={a11yLabel && tr(a11yLabel)}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -86,7 +87,7 @@ export function SmallButton({ label, onPress, disabled, style, variant = 'fill',
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={a11yLabel}
+      accessibilityLabel={a11yLabel && tr(a11yLabel)}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color } from '@/theme/tokens';
 
 const HANDLE = 28;
@@ -61,7 +62,7 @@ export function BpmRangeSlider({ value, onChange, min = 80, max = 160, tick = 20
         ref={track}
         onLayout={onLayout}
         accessibilityRole="adjustable"
-        accessibilityLabel={`빠르기 ${value[0]} ~ ${value[1]} BPM`}
+        accessibilityLabel={tr(`빠르기 ${value[0]} ~ ${value[1]} BPM`)}
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}

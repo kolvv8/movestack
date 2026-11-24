@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { color, radius } from '@/theme/tokens';
 
 /** 방 코드에 쓰는 글자: 영문 대문자와 숫자, 헷갈리는 0, O, 1, I 제외. 32자 */
@@ -13,7 +14,7 @@ export const isRoomCode = (s: string) => s.length === CODE_LENGTH && [...s].ever
 /** 코드 칸 6개. 다음에 채울 칸은 2px ACC 테두리 */
 export function CodeCells({ value }: { value: string }) {
   return (
-    <View accessibilityLabel={`방 코드 ${value || '비어 있음'}`} style={{ flexDirection: 'row', gap: 6 }}>
+    <View accessibilityLabel={tr(`방 코드 ${value || '비어 있음'}`)} style={{ flexDirection: 'row', gap: 6 }}>
       {Array.from({ length: CODE_LENGTH }, (_, i) => {
         const next = i === value.length;
         return (

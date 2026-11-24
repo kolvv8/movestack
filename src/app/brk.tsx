@@ -10,6 +10,7 @@ import { ChallengeCard, MyRankCard, RankList } from '@/components/Ranking';
 import { Screen } from '@/components/Screen';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { BOARDS, ENDED, moreLabel, ONGOING } from '@/data/rankings';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
@@ -55,7 +56,7 @@ export default function Ranking() {
               {list.map(({ b: x, i }, n) => {
                 const on = i === s.rankBoard;
                 return (
-                  <Pressable key={i} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={x.title} onPress={() => choose(i)} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: n ? 1 : 0, borderTopColor: color.LINE }}>
+                  <Pressable key={i} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={tr(x.title)} onPress={() => choose(i)} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: n ? 1 : 0, borderTopColor: color.LINE }}>
                     <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: color[on ? 'ACC' : 'DASH'] }} />
                     <Avatar letter={x.letter ?? 'T'} tone={x.tone ?? 'INK'} />
                     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

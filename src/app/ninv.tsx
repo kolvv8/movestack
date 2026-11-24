@@ -36,9 +36,9 @@ export default function RoomInvite() {
         방에 있는 사람
       </Txt>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <PlayerTile p={DOYUN} status="방장" ready />
-        <PlayerTile p={JIWOO} status="준비 완료" ready />
-        <PlayerTile p={HARIN} status="준비 완료" ready />
+        <PlayerTile p={DOYUN} status="방장" ready compact />
+        <PlayerTile p={JIWOO} status="준비 완료" ready compact />
+        <PlayerTile p={HARIN} status="준비 완료" ready compact />
       </View>
       <TextField label="방에서 쓸 이름" placeholder="게스트 4" value={name} onChangeText={setName} maxLength={12} />
       <Txt size={13} lh={1.5} color="MUT">
