@@ -1,0 +1,46 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { ToastHost } from '@/components/Overlay';
+import { color, font, layout } from '@/theme/tokens';
+
+SplashScreen.preventAutoHideAsync();
+
+/** 웹 데모에서는 폰 너비의 화면을 가운데에 두고 바깥은 보드 바탕으로 칠한다 */
+function WebFrame({ children }: { children: ReactNode }) {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: color.BOARD, alignItems: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: layout.webPhoneWidth, overflow: 'hidden', backgroundColor: color.BG }}>{children}</View>
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  const [loaded, error] = useFonts({ [font.family]: require('@/assets/fonts/MoveStack-Regular.ttf') });
+
+  useEffect(() => {
+    if (loaded || error) SplashScreen.hideAsync();
+  }, [loaded, error]);
+
+  if (!loaded && !error) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <WebFrame>
+          <StatusBar style="dark" />
+          {/* 뒤로는 화면마다 정해진 대상으로 간다. iOS 밀어서 뒤로 가기는 끈다 */}
+          <Stack screenOptions={{ headerShown: false, gestureEnabled: false, contentStyle: { backgroundColor: color.BG } }} />
+          <ToastHost />
+        </WebFrame>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

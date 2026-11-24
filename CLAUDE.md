@@ -7,6 +7,7 @@
 - design/data/screens.json이 화면 70장의 키, 버튼 이동, 문구다. 화면 키를 라우트 이름으로 쓴다
 - design/data/moves.json, charts.json을 앱 데이터로 쓴다
 - 모양이 애매하면 design/design/Move Stack Prototype.dc.html을 본다. HTML을 옮기지 말고 네이티브 컴포넌트로 다시 만든다
+- 문구는 키 표로 관리한다. 한국어가 원문(screens.json)이고, 해커톤 파트너의 팬을 위해 핵심 흐름은 영어판도 둔다. 영어 문구에도 디자인 규칙(가운뎃점 금지, 용어)을 똑같이 지킨다
 
 ## 디자인 규칙
 - 글꼴은 Anton과 Black Han Sans 하나의 스택, 굵기 400. 13px 미만 금지

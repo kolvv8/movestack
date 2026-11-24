@@ -1,0 +1,94 @@
+import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { Check } from '@/components/Icons';
+import { Txt } from '@/components/Txt';
+import { color, radius } from '@/theme/tokens';
+
+type Tone = 'light' | 'dark';
+
+/** 번호 단계 목록 (새 챌린지 만들기, 전신 인식 실패, 챌린지 결승) */
+export function StepList({ steps, tone = 'light' }: { steps: readonly string[]; tone?: Tone }) {
+  return (
+    <View style={{ gap: 10 }}>
+      {steps.map((s, i) => (
+        <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: color[tone === 'dark' ? 'CHIP' : 'INK'], alignItems: 'center', justifyContent: 'center' }}>
+            <Txt size={14} lh={1} color="WHITE">
+              {i + 1}
+            </Txt>
+          </View>
+          <Txt size={15} lh={1.4} color={tone === 'dark' ? 'WHITE' : 'INK'} style={{ flex: 1 }}>
+            {s}
+          </Txt>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** 확인 줄 (시작 전 확인, 첫 실행, 영상 올리기의 점검 항목) */
+export function ChecklistRow({ label, checked, onPress, first }: { label: string; checked: boolean; onPress?: () => void; first?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      disabled={!onPress}
+      onPress={onPress}
+      style={{ minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first ? 0 : 1, borderTopColor: color.LINE }}
+    >
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 12,
+          backgroundColor: checked ? color.ACC : 'transparent',
+          borderWidth: checked ? 0 : 2,
+          borderColor: color.DASH,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {checked ? <Check size={11} /> : null}
+      </View>
+      <Txt size={15} lh={1.35} style={{ flex: 1 }}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** 설정과 목록의 한 줄: 왼쪽 이름(과 보조 글), 오른쪽 요소 */
+export function ListRow({ label, sub, right, onPress, first }: { label: string; sub?: string; right?: ReactNode; onPress?: () => void; first?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      style={{ minHeight: 52, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first ? 0 : 1, borderTopColor: color.LINE }}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt size={16} lh={1.3}>
+          {label}
+        </Txt>
+        {sub ? (
+          <Txt size={13} color="MUT">
+            {sub}
+          </Txt>
+        ) : null}
+      </View>
+      {typeof right === 'string' ? (
+        <Txt size={15} color="MUT">
+          {right}
+        </Txt>
+      ) : (
+        right
+      )}
+    </Pressable>
+  );
+}
+
+/** 목록을 감싸는 카드 (안쪽 위아래 4, 좌우 14) */
+export function ListCard({ children }: { children: ReactNode }) {
+  return <View style={{ borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, paddingVertical: 4, paddingHorizontal: 14 }}>{children}</View>;
+}

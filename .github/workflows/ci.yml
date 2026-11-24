@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: 린트 (디자인 규칙 포함)
+        run: npm run lint
+      - name: 타입 검사
+        run: npm run typecheck
+      - name: 테스트
+        run: npm test -- --ci
+      - name: 무브 전환 검사
+        run: npm run check:transitions
+      - name: 웹 빌드
+        run: npm run build:web
