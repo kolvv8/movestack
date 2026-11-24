@@ -6,12 +6,13 @@ import { SecondaryButton, SmallButton, TextButton } from '@/components/Buttons';
 import { Card } from '@/components/Card';
 import { Toggle } from '@/components/Controls';
 import { ChevronRight } from '@/components/Icons';
-import { ListCard, ListRow } from '@/components/Lists';
+import { ListCard, ListRow, RadioList } from '@/components/Lists';
 import { toast } from '@/components/Overlay';
 import { Avatar } from '@/components/People';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { useLang } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 
@@ -37,10 +38,14 @@ function Head({ children }: { children: ReactNode }) {
   );
 }
 
-/** 8-7 설정. 계정 카드에서 프로필 편집으로. 크리에이터 묶음에서 팬 화면과 크리에이터 화면을 바꾼다 */
+/** 언어 고르기. 처음에는 기기 언어를 따른다 (한국어가 아니면 English) */
+const LANGS = ['한국어', 'English'] as const;
+
+/** 8-7 설정. 계정 카드에서 프로필 편집으로, 언어 묶음에서 한국어와 English를 고른다. 크리에이터 묶음에서 팬 화면과 크리에이터 화면을 바꾼다 */
 export default function Settings() {
   const nav = useScreen('mst');
   const s = useApp();
+  const { lang, setLang } = useLang();
   const creator = s.role === 'creator';
   const [t, setT] = useState({ face: true, rankName: true, challenge: true, comment: true, newCh: true, event: false, bigGuide: true, mirror: true, sound: true });
   const flip = (k: keyof typeof t) => (v: boolean) => setT((x) => ({ ...x, [k]: v }));
@@ -80,6 +85,8 @@ export default function Settings() {
         <ListRow label="파워 무브 빼기" right={<Toggle value={s.noPower} onChange={(v) => s.set({ noPower: v })} label="파워 무브 빼기" />} />
         <ListRow label="자리 잡기 안내 다시 보기" right={<Go />} onPress={() => nav.press('mfr')} />
       </ListCard>
+      <Head>언어</Head>
+      <RadioList options={LANGS} value={lang === 'en' ? 1 : 0} onChange={(i) => setLang(i ? 'en' : 'ko')} />
       <Head>저장 공간</Head>
       <ListCard>
         <ListRow first label="저장된 영상 6개, 1.2GB" right={<SmallButton label="지우기" variant="outline" onPress={() => nav.press('t24')} />} />
