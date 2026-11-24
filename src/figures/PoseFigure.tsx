@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { moveByKey } from '@/data/design';
 import { color, type ColorName } from '@/theme/tokens';
 
-import { IDLE, mix, poseOf, tree, type Pose } from './pose';
+import { IDLE, mix, poseOf, SPECIAL_POSES, tree, type Pose } from './pose';
 
 type Props = {
   /** 무브 키 (moves.json) 또는 자세 배열 */
@@ -25,7 +25,7 @@ const LIGHT_BODIES: ColorName[] = ['WHITE', 'CARD', 'BG', 'GRY', 'DMU'];
 export const PoseFigure = memo(function PoseFigure({ move, pose, amount, height, tone = 'INK', mark }: Props) {
   const fig = useMemo(() => {
     const m = move ? moveByKey[move] : undefined;
-    let p = pose ?? (m ? poseOf(m) : IDLE);
+    let p = pose ?? (m ? poseOf(m) : (move && SPECIAL_POSES[move]) || IDLE);
     if (amount != null) p = mix(IDLE, p, amount);
     return tree(p, height, { mark: !!mark });
   }, [move, pose, amount, height, mark]);

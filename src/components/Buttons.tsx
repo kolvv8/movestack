@@ -145,3 +145,46 @@ export function BottomCTA({ primary, secondary, note, tone = 'light', children }
     </View>
   );
 }
+
+/** 어두운 카드 안의 포인트 버튼: 높이 50, 모서리 14, ACC, 17px, 아래 눌림 그림자 */
+export function CardButton({ label, onPress }: { label: string; onPress?: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ height: 50, borderRadius: radius.r14, backgroundColor: color.ACC, boxShadow: shadow.pressed, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
+    >
+      <Txt size={17} color="WHITE">
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** 가운데 크기 버튼: 높이 48, 모서리 14, 15px. INK 채움 또는 1.5px 테두리. 한 줄에 셋까지 나눠 놓는다 */
+export function MidButton({ label, onPress, fill, style }: { label: string; onPress?: () => void; fill?: boolean; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          flex: 1,
+          height: 48,
+          borderRadius: radius.r14,
+          backgroundColor: fill ? color.INK : 'transparent',
+          borderWidth: fill ? 0 : 1.5,
+          borderColor: color.INK,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: pressed ? 0.75 : 1,
+        },
+        style,
+      ]}
+    >
+      <Txt size={15} color={fill ? 'WHITE' : 'INK'} numberOfLines={1}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}

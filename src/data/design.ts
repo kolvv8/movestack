@@ -75,3 +75,14 @@ export const moveByKey: Record<string, Move> = Object.fromEntries(moves.map((m) 
 export const charts = chartsJson as Charts;
 export const screens = screensJson as ScreenDef[];
 export const screenByKey: Record<string, ScreenDef> = Object.fromEntries(screens.map((s) => [s.key, s]));
+
+/** 레벨 차트의 무브 칸 (난이도를 붙여서) */
+export function levelBlocks(lv: LevelKey) {
+  return charts.levels[lv].map((b) => ({ ...b, difficulty: moveByKey[b.move]?.difficulty ?? 1, name: moveByKey[b.move]?.name ?? b.move }));
+}
+
+/** 레벨 차트를 구간별로 나눈다 */
+export function levelSections(lv: LevelKey) {
+  const blocks = levelBlocks(lv);
+  return charts.sections.map((s) => ({ name: s.name, blocks: blocks.filter((b) => b.section === s.name) }));
+}

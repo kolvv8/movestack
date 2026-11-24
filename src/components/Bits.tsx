@@ -89,3 +89,25 @@ export function SectionHead({ title, action, onAction, tone = 'light' }: { title
 export function Row({ children, gap = 8, align = 'center', justify }: { children: ReactNode; gap?: number; align?: 'center' | 'flex-start' | 'flex-end' | 'baseline'; justify?: 'space-between' | 'center' | 'flex-end' }) {
   return <View style={{ flexDirection: 'row', alignItems: align, justifyContent: justify, gap }}>{children}</View>;
 }
+
+/** 알약 표시: 13px, 안쪽 3 10, 모서리 999 ("오늘의 곡", "내 챌린지" 같은 꼬리표) */
+export function Badge({ label, bg = 'ACC', fg = 'WHITE', size = 13 }: { label: string; bg?: ColorName; fg?: ColorName; size?: 13 | 15 }) {
+  return (
+    <View style={{ alignSelf: 'flex-start', paddingVertical: size === 15 ? 4 : 3, paddingHorizontal: size === 15 ? 12 : 10, borderRadius: radius.pill, backgroundColor: color[bg] }}>
+      <Txt size={size} lh={1.3} color={fg}>
+        {label}
+      </Txt>
+    </View>
+  );
+}
+
+/** 누를 수 있는 글자 (높이 44를 채우는 터치 영역) */
+export function Link({ label, onPress, size = 15, tone = 'INK', track }: { label: string; onPress?: () => void; size?: 13 | 14 | 15; tone?: ColorName; track?: 0.06 }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
+      <Txt size={size} color={tone} track={track}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}

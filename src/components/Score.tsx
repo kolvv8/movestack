@@ -10,7 +10,7 @@ export function StarRow({ count, tone = 'dark', size = 11 }: { count: number; to
   const on: ColorName = tone === 'dark' ? 'ACL' : 'ACC';
   const off: ColorName = tone === 'dark' ? 'CHIP' : 'GRY';
   return (
-    <View accessibilityLabel={`별 ${count}개`} style={{ flexDirection: 'row', gap: size * 0.73, paddingHorizontal: 3 }}>
+    <View accessibilityLabel={`별 ${count}개`} style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 3 }}>
       {[1, 2, 3, 4, 5].map((n) => (
         <View key={n} style={{ width: size, height: size, borderRadius: radius.r3, backgroundColor: color[n <= count ? on : off], transform: [{ rotate: '45deg' }] }} />
       ))}
@@ -19,10 +19,10 @@ export function StarRow({ count, tone = 'dark', size = 11 }: { count: number; to
 }
 
 /** 큰 숫자와 이름 (무브 수, 최고 콤보 같은 칸) */
-export function StatTile({ value, label, size = 24, tone = 'light' }: { value: string; label: string; size?: FontSize; tone?: Tone }) {
+export function StatTile({ value, label, size = 24, tone = 'light', accent }: { value: string; label: string; size?: FontSize; tone?: Tone; accent?: boolean }) {
   return (
     <View style={{ alignItems: 'center', gap: 2, flex: 1 }}>
-      <Txt size={size} lh={1.1} color={tone === 'dark' ? 'WHITE' : 'INK'}>
+      <Txt size={size} lh={1.1} color={accent ? (tone === 'dark' ? 'ACL' : 'ACC') : tone === 'dark' ? 'WHITE' : 'INK'}>
         {value}
       </Txt>
       <Txt size={13} color={tone === 'dark' ? 'DMU' : 'MUT'}>

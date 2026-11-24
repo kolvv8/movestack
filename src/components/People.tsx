@@ -1,16 +1,17 @@
 import { Pressable, View } from 'react-native';
 
+import { SmallButton } from '@/components/Buttons';
 import { Txt } from '@/components/Txt';
-import { color, type ColorName, type FontSize } from '@/theme/tokens';
+import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
 const AVATAR_TEXT: Record<number, FontSize> = { 32: 14, 36: 15, 40: 17, 44: 18, 52: 22 };
 const DARK_TEXT_ON: ColorName[] = ['AV3', 'GRY', 'WHITE', 'ACL'];
 
 /** 글자 동그라미 아바타 */
-export function Avatar({ letter, size = 36, tone = 'GRY' }: { letter: string; size?: 32 | 36 | 40 | 44 | 52; tone?: ColorName }) {
+export function Avatar({ letter, size = 36, tone = 'GRY', fg }: { letter: string; size?: 32 | 36 | 40 | 44 | 52; tone?: ColorName; fg?: ColorName }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color[tone], alignItems: 'center', justifyContent: 'center' }}>
-      <Txt size={AVATAR_TEXT[size] ?? 15} lh={1} color={DARK_TEXT_ON.includes(tone) ? 'INK' : 'WHITE'}>
+      <Txt size={AVATAR_TEXT[size] ?? 15} lh={1} color={fg ?? (DARK_TEXT_ON.includes(tone) ? 'INK' : 'WHITE')}>
         {letter}
       </Txt>
     </View>
@@ -74,5 +75,61 @@ export function RankRow({ row, first, onPress }: { row: RankRowData; first?: boo
         ) : null}
       </View>
     </Pressable>
+  );
+}
+
+/**
+ * 할 일 카드: 아바타 36, 제목 16과 보조 글 13, 오른쪽 작은 버튼. 알림, 크리에이터 홈의 오늘 할 일 같은 목록
+ */
+export function ActionCard({
+  letter,
+  tone = 'GRY',
+  letterColor,
+  title,
+  sub,
+  action,
+  onPress,
+  fill = true,
+}: {
+  letter: string;
+  tone?: ColorName;
+  letterColor?: ColorName;
+  title: string;
+  sub?: string;
+  action: string;
+  onPress?: () => void;
+  /** 버튼을 INK로 채울지(주요 행동), 테두리만 둘지 */
+  fill?: boolean;
+}) {
+  return (
+    <View
+      style={{
+        minHeight: 62,
+        borderRadius: radius.r16,
+        backgroundColor: color.CARD,
+        borderWidth: 1,
+        borderColor: color.LINE,
+        boxShadow: shadow.card,
+        paddingVertical: 8,
+        paddingRight: 8,
+        paddingLeft: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+      }}
+    >
+      <Avatar letter={letter} tone={tone} fg={letterColor} />
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Txt size={16} lh={1.3}>
+          {title}
+        </Txt>
+        {sub ? (
+          <Txt size={13} color="MUT">
+            {sub}
+          </Txt>
+        ) : null}
+      </View>
+      <SmallButton label={action} variant={fill ? 'fill' : 'outline'} onPress={onPress} />
+    </View>
   );
 }

@@ -21,6 +21,13 @@ export const poseOf = (m: Pick<Move, 'endPose'>): Pose => POSE_KEYS.map((k) => m
 /** 서 있는 기본 자세 */
 export const IDLE: Pose = [12, 8, 12, 8, 6, 4, 6, 4, ...Array<number>(18).fill(0)];
 
+/** 무브가 아닌 보기용 자세: 정면, 옆, 뒤 (무브 배우기의 보는 방향, 첫 실행의 자리 잡기) */
+export const SPECIAL_POSES: Record<string, Pose> = {
+  vfront: IDLE,
+  vside: [12, 8, 12, 8, 6, 4, 6, 4, 0, 0, 0, 0, 90, 0, 0, -20, -10, 25, 35, 15, 5, -10, -15, 0, 0, 0],
+  vback: [12, 8, 12, 8, 6, 4, 6, 4, 0, 0, 0, 0, 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+};
+
 export const mix = (a: Pose, b: Pose, t: number): Pose => a.map((v, i) => v + ((b[i] ?? 0) - v) * t);
 
 type V3 = [number, number, number];

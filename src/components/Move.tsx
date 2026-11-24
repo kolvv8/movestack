@@ -117,3 +117,14 @@ export function ChartStrip({ sections }: { sections: readonly ChartSection[] }) 
     </View>
   );
 }
+
+/** 무브 차트 한 줄 막대 (홈의 오늘의 곡 카드): 높이 12, 모서리 6, 간격 2, 너비는 박 수에 비례 */
+export function ChartLine({ blocks, tone = 'dark', height = 12 }: { blocks: readonly { beats: number; difficulty: Difficulty }[]; tone?: Tone; height?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 2 }}>
+      {blocks.map((b, i) => (
+        <DifficultyFill key={i} difficulty={b.difficulty} tone={tone} style={{ flex: b.beats, height, borderRadius: height / 2 }} />
+      ))}
+    </View>
+  );
+}
