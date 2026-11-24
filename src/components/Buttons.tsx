@@ -16,7 +16,7 @@ type BaseProps = {
 };
 
 /** 주 버튼: 높이 56, 모서리 16, ACC, 흰 글 18. 화면 아래쪽에 하나만 둔다 */
-export function PrimaryButton({ label, onPress, disabled, style, a11yLabel }: BaseProps) {
+export function PrimaryButton({ label, onPress, disabled, style, a11yLabel, ink }: BaseProps & { ink?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,8 +28,8 @@ export function PrimaryButton({ label, onPress, disabled, style, a11yLabel }: Ba
         {
           height: 56,
           borderRadius: radius.r16,
-          backgroundColor: color.ACC,
-          boxShadow: pressed ? shadow.pressed : shadow.primary,
+          backgroundColor: color[ink ? 'INK' : 'ACC'],
+          boxShadow: ink ? undefined : pressed ? shadow.pressed : shadow.primary,
           alignItems: 'center',
           justifyContent: 'center',
           opacity: disabled ? 0.4 : 1,
@@ -124,7 +124,7 @@ export function TextButton({ label, onPress, size = 15, tone = 'MUT', align = 'c
   );
 }
 
-type Action = { label: string; onPress?: () => void; disabled?: boolean };
+type Action = { label: string; onPress?: () => void; disabled?: boolean; ink?: boolean };
 
 /**
  * 화면 아래 버튼 묶음. 주 버튼 하나, 그 아래 보조 버튼 한 줄에 둘까지, 맨 아래 안내 글.
