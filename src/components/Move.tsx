@@ -104,7 +104,7 @@ export function ChartStrip({ sections }: { sections: readonly ChartSection[] }) 
     <View style={{ gap: 8 }}>
       {sections.map((s) => (
         <View key={s.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Txt size={13} color="MUT" style={{ width: 64 }}>
+          <Txt size={13} color={s.name === '후렴' ? 'ACC' : 'MUT'} style={{ width: 64 }}>
             {s.name}
           </Txt>
           <View style={{ flex: 1, flexDirection: 'row', gap: 2 }}>

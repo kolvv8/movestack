@@ -2,7 +2,7 @@
  * 문구 테스트: 디자인을 입힌 화면은 screens.json의 "화면 글"을 빠짐없이 보여 준다.
  * 시트나 화면 안 탭 속의 글은 그것을 여는 버튼을 눌러 가며 찾는다. 아직 임시 틀(ScreenStub)인 화면은 건너뛴다.
  */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import fs from 'fs';
 import path from 'path';
 import type { ReactElement } from 'react';
@@ -54,6 +54,27 @@ describe.each(designed.map((s) => [s.key, s.name, s] as const))('%s %s', (key, _
       await fireEvent.press(el);
       check();
     }
-    expect(def.copy.filter((c) => !found.has(c))).toEqual([]);
+    // 플레이처럼 박에 따라 바뀌는 화면은 시간을 흘려 가며 본다 (48박 = 약 24초)
+    if (TIMED.includes(key)) {
+      for (let t = 0; t < 24000; t += 400) {
+        await act(async () => {
+          jest.advanceTimersByTime(400);
+        });
+        check();
+      }
+    }
+    const missing = def.copy.filter((c) => !found.has(c) && !(ONLY_WHEN[key] ?? []).includes(c));
+    expect(missing).toEqual([]);
   });
 });
+
+/** 시간에 따라 글이 바뀌는 화면 */
+const TIMED = ['play', 'bpl'];
+
+/**
+ * 조건이 맞을 때만 나오는 글. 화면에는 조건대로 구현해 두었다.
+ * - 플레이 "계속 추세요": 어긋남이나 놓침이 두 번 이어질 때. 예시 곡 데모 판정에는 그런 곳이 없다 (프로토타입도 같음)
+ */
+const ONLY_WHEN: Record<string, string[]> = {
+  play: ['계속 추세요. 끝나고 느리게 연습할 수 있어요'],
+};

@@ -24,11 +24,28 @@ type AppState = {
   level: Level;
   /** 플레이를 끝까지 빨리 보기 (개발용, 16박에서 끝냄) */
   quick: boolean;
+  /** 고른 곡 */
+  songId: 'a' | 'b' | 'c';
+  /** 준비 중 화면에서 보여 줄 레벨 (Lv 4 또는 Lv 5를 눌렀을 때) */
+  lockedLevel: 4 | 5;
+  /** 파워 무브 빼고 추기 (시작 전 확인, 설정) */
+  noPower: boolean;
   set: (patch: Partial<Omit<AppState, 'set' | 'reset'>>) => void;
   reset: () => void;
 };
 
-const initial = { role: 'fan' as Role, hasRecord: false, failure: 'none' as Failure, invited: false, duel: false, level: 2 as Level, quick: false };
+const initial = {
+  role: 'fan' as Role,
+  hasRecord: false,
+  failure: 'none' as Failure,
+  invited: false,
+  duel: false,
+  level: 2 as Level,
+  quick: false,
+  songId: 'a' as const,
+  lockedLevel: 4 as const,
+  noPower: false,
+};
 
 export const useApp = create<AppState>((set) => ({
   ...initial,

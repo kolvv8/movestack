@@ -28,20 +28,21 @@ export function StepList({ steps, tone = 'light' }: { steps: readonly string[]; 
 }
 
 /** 확인 줄 (시작 전 확인, 첫 실행, 영상 올리기의 점검 항목) */
-export function ChecklistRow({ label, checked, onPress, first, borderless, mark = 'check' }: { label: string; checked: boolean; onPress?: () => void; first?: boolean; borderless?: boolean; mark?: 'check' | 'dot' }) {
+export function ChecklistRow({ label, checked, onPress, first, borderless, mark = 'check', large }: { label: string; checked: boolean; onPress?: () => void; first?: boolean; borderless?: boolean; mark?: 'check' | 'dot'; large?: boolean }) {
+  const d = large ? 26 : 24;
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       disabled={!onPress}
       onPress={onPress}
-      style={{ minHeight: borderless ? 44 : 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first || borderless ? 0 : 1, borderTopColor: color.LINE }}
+      style={{ minHeight: large ? 52 : borderless ? 44 : 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first || borderless ? 0 : 1, borderTopColor: color.LINE }}
     >
       <View
         style={{
-          width: 24,
-          height: 24,
-          borderRadius: 12,
+          width: d,
+          height: d,
+          borderRadius: d / 2,
           backgroundColor: checked ? color.ACC : 'transparent',
           borderWidth: checked ? 0 : 2,
           borderColor: color.DASH,
@@ -49,9 +50,9 @@ export function ChecklistRow({ label, checked, onPress, first, borderless, mark 
           justifyContent: 'center',
         }}
       >
-        {checked ? mark === 'dot' ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color.WHITE }} /> : <Check size={11} /> : null}
+        {checked ? mark === 'dot' ? <View style={{ width: large ? 10 : 9, height: large ? 10 : 9, borderRadius: 5, backgroundColor: color.WHITE }} /> : <Check size={11} /> : null}
       </View>
-      <Txt size={15} lh={1.35} style={{ flex: 1 }}>
+      <Txt size={large ? 16 : 15} lh={1.35} style={{ flex: 1 }}>
         {label}
       </Txt>
     </Pressable>
