@@ -29,6 +29,7 @@ const designed = screens.filter((s) => !fs.readFileSync(path.join(APP, `${s.key}
 const has = (text: string) =>
   screen.queryAllByText(text, { exact: true }).length > 0 ||
   screen.queryAllByPlaceholderText(text, { exact: true }).length > 0 ||
+  screen.queryAllByDisplayValue(text, { exact: true }).length > 0 ||
   screen.queryAllByLabelText(text, { exact: true }).length > 0;
 
 beforeEach(() => {
