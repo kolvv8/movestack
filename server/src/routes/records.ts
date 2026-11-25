@@ -2,11 +2,13 @@ import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
+import { checkRecord } from '../../../shared/records';
 import { weekKey } from '../../../shared/week';
 import type { Deps } from '../app';
 import { requireUser, type Tokens } from '../auth';
 import { records } from '../db/schema';
 import { overallRanking } from '../ranking';
+import { RoomError, submitResult } from '../rooms';
 
 const recordBody = z.object({
   clientKey: z.string().min(8).max(64),
@@ -42,6 +44,18 @@ export async function recordRoutes(app: FastifyInstance, { deps, tokens }: { dep
       .onConflictDoNothing({ target: [records.userId, records.clientKey] })
       .returning({ id: records.id, status: records.status });
     const row = inserted ?? (await deps.db.select({ id: records.id, status: records.status }).from(records).where(and(eq(records.userId, req.userId), eq(records.clientKey, r.clientKey))))[0]!;
+    // 방에서 춘 판이면 결과를 바로 방에 넣는다 (배틀 결과를 기다리지 않게). 검증에서 거절되면 Workflows가 뺀다
+    if (inserted && roomCode) {
+      const check = checkRecord(r);
+      if (check.ok) {
+        try {
+          const roomId = await submitResult(deps.db, deps.kv, { code: roomCode, userId: req.userId, recordId: row.id, score: r.score, bestCombo: r.bestCombo, maxScore: check.max, grades: r.grades });
+          await deps.db.update(records).set({ roomId }).where(eq(records.id, row.id));
+        } catch (err) {
+          if (!(err instanceof RoomError)) throw err;
+        }
+      }
+    }
     if (row.status === 'pending') await deps.jobs.start('verifyRecord', [row.id], `verify-${row.id}`);
     return reply.code(inserted ? 202 : 200).send(row);
   });

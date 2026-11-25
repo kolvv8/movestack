@@ -2,7 +2,7 @@
  * Render Workflows 작업 정의 (서비스 이름 movestack-jobs). 다시 시도와 단계 기록이 필요한 백그라운드 일을 맡는다.
  * Render에서는 이 파일을 실행하면 작업 서버가 저절로 뜬다(RENDER_SDK_SOCKET_PATH). 로컬: render workflows dev -- npm run dev:workflows
  *
- * - verifyRecord: API가 기록을 받으면 시작한다. 검증 → (통과하면) updateRanking을 다음 단계로 부른다
+ * - verifyRecord: API가 기록을 받으면 시작한다. 검증 → (통과하면) updateRanking을 다음 단계로 부르고, 거절되면 방 결과에서 뺀다
  * - updateRanking: 한 사람의 이번 주 합계를 Key Value 랭킹 정렬에 반영
  * - maintenance: Cron Job이 10분마다 시작한다. closeRooms, retryPendingRecords
  * - health: 배포 뒤 Workflows가 DB와 Key Value에 닿는지 확인
@@ -12,6 +12,7 @@ import { task, type TaskContext } from '@renderinc/sdk/workflows';
 import { sql } from 'drizzle-orm';
 
 import { applyRanking } from './ranking';
+import { clearResult, roomKeys } from './rooms';
 import { taskDeps } from './tasks/deps';
 import { pendingRecordIds, verifyRecordInDb } from './tasks/records';
 import { closeStaleRooms, deleteOldRooms } from './tasks/rooms';
@@ -31,8 +32,10 @@ export const updateRanking = task({ name: 'updateRanking', retry: RETRY, timeout
 });
 
 export const verifyRecord = task({ name: 'verifyRecord', retry: RETRY, timeoutSeconds: 120 }, async function verifyRecord(ctx: TaskContext, recordId: string) {
-  const { db } = taskDeps();
+  const { db, kv } = taskDeps();
   const r = await verifyRecordInDb(db, recordId);
+  // 거절된 기록이 방 결과에 들어가 있었으면 뺀다
+  if (r.status === 'rejected' && r.roomId) await clearResult(db, kv, { roomId: r.roomId, recordId });
   if (r.status !== 'verified') return r;
   const ranking = await ctx.run(updateRanking, r.userId, r.week);
   return { status: r.status, week: r.week, total: ranking.total };
@@ -47,8 +50,10 @@ export const retryPendingRecords = task({ name: 'retryPendingRecords', retry: RE
 });
 
 export const closeRooms = task({ name: 'closeRooms', retry: RETRY, timeoutSeconds: 300 }, async function closeRooms(_ctx: TaskContext) {
-  const { db } = taskDeps();
+  const { db, kv } = taskDeps();
   const closed = await closeStaleRooms(db);
+  // 닫은 방의 출석 키를 지운다 (만료 시간도 있지만 바로 비운다)
+  if (closed.length) await kv.del(...closed.map((c) => roomKeys.online(c)));
   const deleted = await deleteOldRooms(db);
   return { closed: closed.length, deleted };
 });

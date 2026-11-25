@@ -1,15 +1,18 @@
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 import type pg from 'pg';
 
 import { createTokens } from './auth';
 import type { Db } from './db';
 import type { Env } from './env';
+import { createHub } from './hub';
 import type { Jobs } from './jobs';
 import type { Kv } from './kv';
 import { meRoutes } from './routes/me';
 import { recordRoutes } from './routes/records';
+import { roomRoutes } from './routes/rooms';
 
 export type Deps = { env: Env; db: Db; pool: pg.Pool; kv: Kv; jobs: Jobs };
 
@@ -38,6 +41,10 @@ export async function buildApp(deps: Deps) {
   // 요청 제한: 주소마다 1분에 300번 (라우트마다 더 좁힐 수 있다). Key Value에 세고, Key Value가 없으면 막지 않는다
   await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute', redis: deps.kv, skipOnError: true, nameSpace: 'rl:' });
   const tokens = createTokens(env.JWT_SECRET);
+  // 로비 WebSocket. 서버를 닫을 때 연결을 먼저 닫아 앱이 다른 인스턴스로 다시 잇게 한다
+  await app.register(websocket, { options: { maxPayload: 4096 } });
+  const hub = createHub(deps.kv);
+  app.addHook('preClose', async () => hub.close());
 
   /**
    * 상태 확인 (Render health check). DB가 없으면 503이라 Render가 인스턴스를 다시 띄운다.
@@ -50,6 +57,7 @@ export async function buildApp(deps: Deps) {
 
   await app.register(meRoutes, { deps, tokens });
   await app.register(recordRoutes, { deps, tokens });
+  await app.register(roomRoutes, { deps, tokens, hub });
 
   return app;
 }

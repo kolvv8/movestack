@@ -15,6 +15,13 @@
       "when": 1795593708855,
       "tag": "0001_record_no_power",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795594334352,
+      "tag": "0002_room_rounds",
+      "breakpoints": true
     }
   ]
 }

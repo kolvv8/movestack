@@ -141,7 +141,7 @@ describe('기록 올리기, 검증, 주간 전체 랭킹', () => {
   it('점수가 판정과 맞지 않으면 거절하고 이유를 남긴다', async () => {
     const g = await guest();
     const id = await insert(g.id, { ...demoRecord(), score: 6000 });
-    expect(await verifyRecordInDb(t.db, id, NOW)).toEqual({ status: 'rejected', reason: 'score_mismatch' });
+    expect(await verifyRecordInDb(t.db, id, NOW)).toEqual({ status: 'rejected', reason: 'score_mismatch', roomId: null });
     const [r] = await t.db.select().from(records).where(eq(records.id, id));
     expect([r!.status, r!.rejectReason]).toEqual(['rejected', 'score_mismatch']);
   });

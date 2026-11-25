@@ -4,12 +4,13 @@ import { Pressable, View } from 'react-native';
 import { Txt } from '@/components/Txt';
 import { tr } from '@/i18n';
 import { color, radius } from '@/theme/tokens';
+import { isRoomCode, ROOM_CHARS, ROOM_CODE_LENGTH } from '@shared/room';
 
 /** 방 코드에 쓰는 글자: 영문 대문자와 숫자, 헷갈리는 0, O, 1, I 제외. 32자 */
-export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.split('');
-export const CODE_LENGTH = 6;
+export const CODE_CHARS = ROOM_CHARS.split('');
+export const CODE_LENGTH = ROOM_CODE_LENGTH;
 
-export const isRoomCode = (s: string) => s.length === CODE_LENGTH && [...s].every((c) => CODE_CHARS.includes(c));
+export { isRoomCode };
 
 /** 코드 칸 6개. 다음에 채울 칸은 2px ACC 테두리 */
 export function CodeCells({ value }: { value: string }) {

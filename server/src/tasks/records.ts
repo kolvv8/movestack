@@ -6,7 +6,11 @@ import { weekKey } from '../../../shared/week';
 import type { Db } from '../db';
 import { records, weeklyBests } from '../db/schema';
 
-export type VerifyResult = { status: 'verified'; userId: string; week: string; roomId: string | null } | { status: 'rejected'; reason: RejectReason } | { status: 'missing' } | { status: 'done' };
+export type VerifyResult =
+  | { status: 'verified'; userId: string; week: string; roomId: string | null }
+  | { status: 'rejected'; reason: RejectReason; roomId: string | null }
+  | { status: 'missing' }
+  | { status: 'done' };
 
 /**
  * 기록 하나를 검증한다 (Workflows verifyRecord 작업의 첫 단계).
@@ -19,7 +23,7 @@ export async function verifyRecordInDb(db: Db, id: string, now = new Date()): Pr
   if (r.status !== 'pending') return { status: 'done' };
   const reject = async (reason: RejectReason) => {
     await db.update(records).set({ status: 'rejected', rejectReason: reason, verifiedAt: now }).where(and(eq(records.id, id), eq(records.status, 'pending')));
-    return { status: 'rejected' as const, reason };
+    return { status: 'rejected' as const, reason, roomId: r.roomId };
   };
   const check = checkRecord(
     { songId: r.songId as SongId, level: r.level, grades: r.grades, score: r.score, bestCombo: r.bestCombo, startedAt: r.startedAt.toISOString(), endedAt: r.endedAt.toISOString(), noPower: r.noPower },

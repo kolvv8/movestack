@@ -54,9 +54,15 @@ export const roomMembers = pgTable(
     /** 방에서 쓸 이름 */
     name: text('name').notNull(),
     joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+    /** 로비에서 준비됐어요를 눌렀는가 (방장은 늘 준비) */
+    ready: boolean('ready').notNull().default(false),
+    /** 이번 판 참가자 (시작할 때 정한다) */
+    inRound: boolean('in_round').notNull().default(false),
     recordId: uuid('record_id'),
     score: integer('score'),
     bestCombo: smallint('best_combo'),
+    stars: smallint('stars'),
+    grades: text('grades'),
   },
   (t) => [primaryKey({ columns: [t.roomId, t.userId] })],
 );
