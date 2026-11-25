@@ -11,7 +11,8 @@ import { Screen } from '@/components/Screen';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { tr } from '@/i18n';
-import { BOARDS, ENDED, moreLabel, ONGOING } from '@/data/rankings';
+import { useBoards } from '@/api/rankings';
+import { ENDED, moreLabel, ONGOING } from '@/data/rankings';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color } from '@/theme/tokens';
@@ -22,11 +23,13 @@ const TAB_BOARD = [-1, 6, 7, 8];
 /**
  * 6-1 랭킹. 탭 넷(챌린지, 스택 배틀, 친구, 전체). 챌린지 탭은 위 카드를 누르면 고르기 창이 열린다.
  * 1~10위를 바로 나열하고 더보기로 50위까지. 내 순위는 아래 카드로 고정한다 (README "랭킹").
+ * 전체 탭은 서버의 주간 전체 랭킹 (서버에 닿지 못하면 예시 데이터).
  */
 export default function Ranking() {
   const nav = useScreen('brk');
   const s = useApp();
-  const b = BOARDS[s.rankBoard] ?? BOARDS[0]!;
+  const boards = useBoards();
+  const b = boards[s.rankBoard] ?? boards[0]!;
   const tab = b.kind === 'challenge' ? 0 : TAB_BOARD.indexOf(s.rankBoard);
   const more = moreLabel(b);
   const pickTab = (i: number) => s.set({ rankBoard: i === 0 ? s.rankChallenge : (TAB_BOARD[i] ?? 0) });
@@ -97,6 +100,7 @@ export default function Ranking() {
         {b.rule}
       </Txt>
       <RankList
+        fill={b.total > 10}
         rows={b.rows.slice(0, 10)}
         onRow={() => nav.press('mpf')}
         footer={

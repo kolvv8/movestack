@@ -6,7 +6,7 @@ import type { AudioSource } from 'expo-audio';
 
 import { SONGS as SONG_DATA, type Song as SongData, type SongId } from '@shared/songs';
 
-export { chartStats, featuredMoves, levelKey, moveName, SONG_BEATS, songBlocks, songSeconds, songSections, whereMove, type SongBlock, type SongId } from '@shared/songs';
+export { chartStats, featuredMoves, levelKey, moveName, SONG_BEATS, songBlocks, songSeconds, songSections, whereMove, withoutPower, type SongBlock, type SongId } from '@shared/songs';
 
 export type Song = SongData & { audio: AudioSource };
 

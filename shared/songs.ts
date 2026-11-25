@@ -5,8 +5,9 @@
  *   곡 카드의 "무브 N종"은 Lv 2 차트의 무브 종류 수와 같다.
  * - 음원은 앱에만 있다 (src/data/songs.ts).
  */
-import { charts, levelBlocks, moveByKey, type ChartBlock, type Difficulty, type LevelKey, type SectionName } from './data';
+import { charts, levelBlocks, moveByKey, moves, type ChartBlock, type Difficulty, type LevelKey, type SectionName } from './data';
 import { gen } from './gen';
+import { checkTransition } from './transitions';
 
 export type SongId = 'a' | 'b' | 'c';
 export type Song = {
@@ -40,7 +41,7 @@ const cache = new Map<string, SongBlock[]>();
 export const songSeconds = (s: Pick<Song, 'bpm'>) => (SONG_BEATS * 60) / s.bpm;
 
 /** 곡의 레벨 차트 (난이도와 이름을 붙여서). Lv 4와 Lv 5는 아직 예시 곡 A에만 있다 */
-export function songBlocks(id: SongId, lv: number): SongBlock[] {
+function baseBlocks(id: SongId, lv: number): SongBlock[] {
   const song = songById(id);
   if (!song.seeds || lv > 3) return levelBlocks(levelKey(lv));
   const key = `${id}:${lv}`;
@@ -49,6 +50,30 @@ export function songBlocks(id: SongId, lv: number): SongBlock[] {
     out = gen(song.seeds[lv as 1 | 2 | 3], lv as 1 | 2 | 3).map((b) => ({ ...b, difficulty: moveByKey[b.move]?.difficulty ?? 1, name: moveByKey[b.move]?.name ?? b.move }));
     cache.set(key, out);
   }
+  return out;
+}
+
+/**
+ * 곡의 레벨 차트 (난이도와 이름을 붙여서). Lv 4와 Lv 5는 아직 예시 곡 A에만 있다.
+ * noPower: 파워 무브 빼고 추기 (시작 전 확인, 설정). 서버도 같은 차트로 점수를 다시 계산한다
+ */
+export function songBlocks(id: SongId, lv: number, { noPower = false }: { noPower?: boolean } = {}): SongBlock[] {
+  const blocks = baseBlocks(id, lv);
+  return noPower ? withoutPower(blocks) : blocks;
+}
+
+/** 파워 무브 빼고 추기: 파워 무브 자리에 앞뒤와 무리 없이 이어지는 어려움(난이도 3) 무브를 넣는다 */
+export function withoutPower(blocks: readonly SongBlock[]): SongBlock[] {
+  const out = blocks.map((b) => ({ ...b }));
+  out.forEach((b, i) => {
+    if (b.difficulty !== 4) return;
+    const prev = out[i - 1]?.move;
+    const next = out[i + 1];
+    const pick = moves.find(
+      (m) => m.difficulty === 3 && (!prev || checkTransition(prev, m.key, b.beats).length === 0) && (!next || checkTransition(m.key, next.move, next.beats).length === 0),
+    );
+    if (pick) Object.assign(b, { move: pick.key, name: pick.name, difficulty: 3 as const });
+  });
   return out;
 }
 

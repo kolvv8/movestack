@@ -2,12 +2,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { newClientKey, submitRecord } from '@/api/records';
 import { toast } from '@/components/Overlay';
 import { PlayStage } from '@/components/PlayStage';
 import { songBlocks, songById } from '@/data/songs';
-import type { RecordBlock } from '@/engine/result';
+import { summarize, type RecordBlock } from '@/engine/result';
 import type { Grade } from '@shared/score';
-import { practiceTimeline, songTimeline, withoutPower } from '@/engine/timeline';
+import { practiceTimeline, songTimeline } from '@/engine/timeline';
 import { finishPlay, go } from '@/nav/actions';
 import { useScreen } from '@/nav/useScreen';
 import { app, useApp } from '@/state/app';
@@ -16,6 +17,7 @@ import { app, useApp } from '@/state/app';
 export const PRACTICE_RATES = [0.7, 0.85, 1] as const;
 const PRACTICE_LABELS = ['70%', '85%', '원래 빠르기'] as const;
 const SLOW_DOWN = '빠르기를 70%로 낮춰 볼까요?';
+const OFFLINE_RECORD = '기록은 연결되면 올립니다';
 
 /**
  * 4-5 플레이. 고른 곡과 레벨의 차트를 음원에 맞춰 춘다 (첫 실행의 첫 곡은 첫 실행 화면이 Lv 1로 정해 둔다).
@@ -28,11 +30,10 @@ export default function Play() {
   const [setup] = useState(() => {
     const s = app();
     const song = songById(s.songId);
-    let blocks = songBlocks(s.songId, s.level);
-    if (s.noPower) blocks = withoutPower(blocks);
+    const blocks = songBlocks(s.songId, s.level, { noPower: s.noPower });
     const practice = s.practice;
     const timeline = practice ? practiceTimeline(blocks, practice.section, practice.sel, practice.kind) : songTimeline(blocks, { unjudged: s.failure === 'unjudged' });
-    return { song, level: s.level, timeline, practice, endBeat: s.quick && !practice ? 16 : undefined };
+    return { song, level: s.level, noPower: s.noPower, timeline, practice, endBeat: s.quick && !practice ? 16 : undefined, startedAt: new Date().toISOString() };
   });
   const { song, level, timeline, practice } = setup;
   const speed = useApp((s) => s.practiceSpeed);
@@ -60,8 +61,23 @@ export default function Play() {
   const onEnd = (grades: Grade[]) => {
     if (practice) return leavePractice();
     const blocks: RecordBlock[] = timeline.blocks.map((b, i) => ({ move: b.move, name: b.name, difficulty: b.difficulty, section: b.section, grade: grades[i] ?? b.grade }));
-    app().set({ lastPlay: { songId: song.id, level, blocks } });
+    const record = { songId: song.id, level, blocks };
+    app().set({ lastPlay: record });
     finishPlay('play');
+    // 기록 올리기 (개발용 빨리 끝내기는 올리지 않는다). 연결이 없으면 기기에 두었다가 나중에 보낸다
+    if (setup.endBeat) return;
+    const { r } = summarize(record);
+    void submitRecord({
+      clientKey: newClientKey(),
+      songId: song.id,
+      level,
+      noPower: setup.noPower || undefined,
+      grades: blocks.map((b) => b.grade).join(''),
+      score: r.score,
+      bestCombo: r.best,
+      startedAt: setup.startedAt,
+      endedAt: new Date().toISOString(),
+    }).then((sent) => !sent && toast(OFFLINE_RECORD));
   };
 
   return (

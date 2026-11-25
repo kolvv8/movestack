@@ -76,6 +76,8 @@ export const records = pgTable(
     clientKey: text('client_key').notNull(),
     songId: text('song_id').notNull(),
     level: smallint('level').notNull(),
+    /** 파워 무브 빼고 춘 판 (서버도 같은 차트로 점수를 다시 계산한다) */
+    noPower: boolean('no_power').notNull().default(false),
     /** 무브마다 판정 한 글자 (a 정확, b 근접, c 어긋남, d 놓침, u 판정 불가) */
     grades: text('grades').notNull(),
     score: integer('score').notNull(),

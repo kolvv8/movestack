@@ -1,0 +1,1 @@
+ALTER TABLE "records" ADD COLUMN "no_power" boolean DEFAULT false NOT NULL;

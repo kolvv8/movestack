@@ -7,13 +7,14 @@ import fs from 'fs';
 import path from 'path';
 import type { ReactElement } from 'react';
 
+import { pendingRecords } from '@/api/records';
 import { useToast } from '@/components/Overlay';
 import { charts, moves, type LevelKey } from '@/data/design';
-import { SONGS, songBlocks } from '@/data/songs';
+import { SONGS, songBlocks, withoutPower } from '@/data/songs';
 import { PlayClock, WAIT_MS, type AudioLike } from '@/engine/clock';
 import { gen } from '@shared/gen';
 import { summarize } from '@/engine/result';
-import { hardToRead, judgeDemo, practiceTimeline, songTimeline, withoutPower } from '@/engine/timeline';
+import { hardToRead, judgeDemo, practiceTimeline, songTimeline } from '@/engine/timeline';
 import { badTransitions, checkTransition, levelRuleProblems } from '@shared/transitions';
 import { livePose } from '@/figures/dance';
 import { Dancer } from '@/figures/Dancer';
@@ -288,6 +289,11 @@ describe('엔진으로 끝까지 춘 한 판', () => {
     const { r } = summarize(rec);
     expect([rec.songId, rec.level, r.score, r.stars, r.best]).toEqual(['a', 2, 4700, 4, 5]);
     expect(mockRouter.replace).toHaveBeenLastCalledWith('/result');
+    // 기록을 올린다. 테스트는 서버에 닿지 않으므로 기기 대기열에 남고 알림 띠가 뜬다
+    await run(500);
+    const queued = await pendingRecords();
+    expect(queued.map((q) => [q.songId, q.level, q.score, q.bestCombo, q.grades.length])).toEqual([['a', 2, 4700, 5, 25]]);
+    expect(useToast.getState().message).toBe('기록은 연결되면 올립니다');
   });
 
   it('판정 불가 상황: 4,550점(만점 5,850), 판정 불가 결과로', async () => {

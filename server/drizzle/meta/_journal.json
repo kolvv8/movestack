@@ -8,6 +8,13 @@
       "when": 1795592857550,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795593708855,
+      "tag": "0001_record_no_power",
+      "breakpoints": true
     }
   ]
 }

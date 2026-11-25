@@ -7,10 +7,13 @@ import { Txt } from '@/components/Txt';
 import type { Board, RankRowSample } from '@/data/rankings';
 import { color, radius } from '@/theme/tokens';
 
-/** 순위 목록 카드. 화면 남은 높이를 채우고 카드 안에서만 스크롤한다 (내 순위 카드는 아래에 고정) */
-export function RankList({ rows, footer, onRow }: { rows: RankRowSample[]; footer?: React.ReactNode; onRow: () => void }) {
+/**
+ * 순위 목록 카드. 10명이 넘으면 화면 남은 높이를 채우고 카드 안에서만 스크롤한다 (프로토타입: total > 10이면 flex 1).
+ * 적으면 줄 수만큼의 높이다. 어느 쪽이든 자리가 모자라면 줄어들어 스크롤한다
+ */
+export function RankList({ rows, footer, onRow, fill = true }: { rows: RankRowSample[]; footer?: React.ReactNode; onRow: () => void; fill?: boolean }) {
   return (
-    <Card padding={0} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+    <Card padding={0} style={{ flexGrow: fill ? 1 : 0, flexShrink: 1, minHeight: 0, overflow: 'hidden' }}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {rows.map((x, i) => (
           <RankRow key={x.r} first={i === 0} row={{ rank: x.r, letter: x.ch, name: x.name, sub: x.sub, value: x.val, change: x.chg, me: x.me }} onPress={onRow} />

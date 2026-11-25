@@ -9,6 +9,7 @@ import type { Env } from './env';
 import type { Jobs } from './jobs';
 import type { Kv } from './kv';
 import { meRoutes } from './routes/me';
+import { recordRoutes } from './routes/records';
 
 export type Deps = { env: Env; db: Db; pool: pg.Pool; kv: Kv; jobs: Jobs };
 
@@ -48,6 +49,7 @@ export async function buildApp(deps: Deps) {
   });
 
   await app.register(meRoutes, { deps, tokens });
+  await app.register(recordRoutes, { deps, tokens });
 
   return app;
 }

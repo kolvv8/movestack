@@ -4,7 +4,8 @@ import { MyRankCard, RankList } from '@/components/Ranking';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
-import { BOARDS, boardTitle, moreNote } from '@/data/rankings';
+import { useBoards } from '@/api/rankings';
+import { boardTitle, moreNote } from '@/data/rankings';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color } from '@/theme/tokens';
@@ -13,7 +14,8 @@ import { color } from '@/theme/tokens';
 export default function RankMore() {
   const nav = useScreen('brm');
   const board = useApp((s) => s.rankBoard);
-  const b = BOARDS[board] ?? BOARDS[0]!;
+  const boards = useBoards();
+  const b = boards[board] ?? boards[0]!;
   return (
     <Screen scroll={false}>
       <TopBar title={boardTitle(b)} onBack={nav.back} />

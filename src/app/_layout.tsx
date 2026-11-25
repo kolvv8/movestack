@@ -7,6 +7,7 @@ import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { flushRecords } from '@/api/records';
 import { restoreSession } from '@/api/session';
 import { ToastHost } from '@/components/Overlay';
 import { setStackReader } from '@/nav/actions';
@@ -33,8 +34,9 @@ export default function RootLayout() {
   }, [loaded, error]);
 
   // 저장된 게스트가 있으면 이어 쓴다 (서버에 닿지 못해도 앱은 예시 데이터로 돈다)
+  // 올리지 못한 기록이 있으면 다시 보낸다
   useEffect(() => {
-    void restoreSession();
+    void restoreSession().then(() => flushRecords());
   }, []);
 
   // 화면 이동이 스택에 이미 있는 화면을 알 수 있게 한다 (같은 화면이 쌓이지 않도록)

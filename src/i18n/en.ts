@@ -248,6 +248,7 @@ export const en: Record<string, string> = {
   '계속 추세요. 끝나고 느리게 연습할 수 있어요': 'Keep dancing. You can practice slowly after',
   '별 1개': '1 star',
   '빠르기를 70%로 낮춰 볼까요?': 'Slow down to 70%?',
+  '기록은 연결되면 올립니다': "Your record will upload when you're back online",
   '원래 빠르기': 'Original tempo',
 
   // 결과

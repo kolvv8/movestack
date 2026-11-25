@@ -6,13 +6,12 @@
  */
 import type { SectionName } from '@/data/design';
 import type { SongBlock } from '@/data/songs';
-import { moveByKey, moves } from '@/data/design';
+import { moveByKey } from '@/data/design';
 import { poseOf } from '@/figures/pose';
 import type { Difficulty } from '@/theme/tokens';
 
 import type { Segment } from './clock';
 import type { Grade } from '@shared/score';
-import { checkTransition } from '@shared/transitions';
 
 export type PlayBlock = {
   at: number;
@@ -36,21 +35,6 @@ export type Timeline = { blocks: PlayBlock[]; segments: Segment[]; total: number
 export function hardToRead(move: string): boolean {
   const p = poseOf(moveByKey[move]!);
   return Math.abs(p[12] ?? 0) >= 150 || Math.abs(p[14] ?? 0) >= 120;
-}
-
-/** 파워 무브 빼고 추기: 파워 무브 자리에 앞뒤와 무리 없이 이어지는 어려움(난이도 3) 무브를 넣는다 */
-export function withoutPower(blocks: readonly SongBlock[]): SongBlock[] {
-  const out = blocks.map((b) => ({ ...b }));
-  out.forEach((b, i) => {
-    if (b.difficulty !== 4) return;
-    const prev = out[i - 1]?.move;
-    const next = out[i + 1];
-    const pick = moves.find(
-      (m) => m.difficulty === 3 && (!prev || checkTransition(prev, m.key, b.beats).length === 0) && (!next || checkTransition(m.key, next.move, next.beats).length === 0),
-    );
-    if (pick) Object.assign(b, { move: pick.key, name: pick.name, difficulty: 3 as const });
-  });
-  return out;
 }
 
 /** 곡 한 판. unjudged면 끝 자세를 읽기 어려운 첫 무브를 판정 불가로 둔다 (상황 "판정 불가 있음") */
