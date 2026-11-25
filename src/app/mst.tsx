@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Row } from '@/components/Bits';
@@ -12,9 +12,11 @@ import { Avatar } from '@/components/People';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { updateMe } from '@/api/session';
 import { useLang } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
+import { setPref, usePrefs, type Prefs } from '@/state/prefs';
 
 /** 들어가기 줄의 오른쪽: 글과 꺾쇠 */
 function Go({ text }: { text?: string }) {
@@ -41,14 +43,18 @@ function Head({ children }: { children: ReactNode }) {
 /** 언어 고르기. 처음에는 기기 언어를 따른다 (한국어가 아니면 English) */
 const LANGS = ['한국어', 'English'] as const;
 
-/** 8-7 설정. 계정 카드에서 프로필 편집으로, 언어 묶음에서 한국어와 English를 고른다. 크리에이터 묶음에서 팬 화면과 크리에이터 화면을 바꾼다 */
+/** 8-7 설정. 계정 카드에서 프로필 편집으로, 언어 묶음에서 한국어와 English를 고른다. 켜고 끄기와 언어는 기기에 저장한다. 크리에이터 묶음에서 팬 화면과 크리에이터 화면을 바꾼다 */
 export default function Settings() {
   const nav = useScreen('mst');
   const s = useApp();
   const { lang, setLang } = useLang();
   const creator = s.role === 'creator';
-  const [t, setT] = useState({ face: true, rankName: true, challenge: true, comment: true, newCh: true, event: false, bigGuide: true, mirror: true, sound: true });
-  const flip = (k: keyof typeof t) => (v: boolean) => setT((x) => ({ ...x, [k]: v }));
+  const t = usePrefs();
+  const flip = (k: keyof Prefs) => (v: boolean) => {
+    setPref(k, v);
+    // 전체 랭킹에 이름 보이기는 서버의 전체 랭킹 참여와 맞춘다 (연결이 없으면 다음에)
+    if (k === 'rankName') void updateMe({ rankOptIn: v });
+  };
   const soon = () => toast('준비 중입니다');
   return (
     <Screen>

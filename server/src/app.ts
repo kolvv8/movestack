@@ -1,11 +1,14 @@
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
 import type pg from 'pg';
 
+import { createTokens } from './auth';
 import type { Db } from './db';
 import type { Env } from './env';
 import type { Jobs } from './jobs';
 import type { Kv } from './kv';
+import { meRoutes } from './routes/me';
 
 export type Deps = { env: Env; db: Db; pool: pg.Pool; kv: Kv; jobs: Jobs };
 
@@ -30,16 +33,21 @@ export async function buildApp(deps: Deps) {
     trustProxy: true,
     bodyLimit: 64 * 1024,
   });
-  await app.register(cors, { origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()) });
+  await app.register(cors, { origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()), methods: ['GET', 'POST', 'PATCH', 'DELETE'] });
+  // 요청 제한: 주소마다 1분에 300번 (라우트마다 더 좁힐 수 있다). Key Value에 세고, Key Value가 없으면 막지 않는다
+  await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute', redis: deps.kv, skipOnError: true, nameSpace: 'rl:' });
+  const tokens = createTokens(env.JWT_SECRET);
 
   /**
    * 상태 확인 (Render health check). DB가 없으면 503이라 Render가 인스턴스를 다시 띄운다.
    * Key Value가 없으면 방만 못 쓰고 기록과 랭킹 원본은 살아 있으므로 200에 kv: down으로 알린다.
    */
-  app.get('/healthz', async (_req, reply) => {
+  app.get('/healthz', { config: { rateLimit: false } }, async (_req, reply) => {
     const [db, kv] = await Promise.all([check(() => deps.pool.query('select 1')), check(() => deps.kv.ping())]);
     return reply.code(db === 'ok' ? 200 : 503).send({ ok: db === 'ok', db, kv, commit: env.RENDER_GIT_COMMIT?.slice(0, 7) ?? null });
   });
+
+  await app.register(meRoutes, { deps, tokens });
 
   return app;
 }

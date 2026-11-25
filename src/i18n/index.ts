@@ -4,20 +4,33 @@
  * 숫자나 이름이 들어가는 문구는 틀 문구({n} 같은 자리 표시)로 찾고, 자리에 든 값도 다시 표에서 바꾼다.
  * 표에 없는 문구는 원문 그대로 나온다.
  */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { en, EN_PATTERNS } from './en';
 
 export type Lang = 'ko' | 'en';
 
-/** 처음 언어: 웹은 주소의 ?lang=en|ko, 그다음 기기 언어. 한국어 기기가 아니면 영어 */
-function initialLang(): Lang {
+/** 웹 주소의 ?lang=en|ko */
+function urlLang(): Lang | null {
   try {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const q = new URLSearchParams(window.location.search).get('lang');
       if (q === 'en' || q === 'ko') return q;
     }
+  } catch {
+    // 주소를 읽지 못하면 기기 언어로
+  }
+  return null;
+}
+
+/** 처음 언어: 웹은 주소의 ?lang=en|ko, 그다음 기기 언어. 한국어 기기가 아니면 영어 */
+function initialLang(): Lang {
+  const q = urlLang();
+  if (q) return q;
+  try {
     const locale = Intl.DateTimeFormat().resolvedOptions().locale ?? 'ko';
     return locale.toLowerCase().startsWith('ko') ? 'ko' : 'en';
   } catch {
@@ -25,10 +38,30 @@ function initialLang(): Lang {
   }
 }
 
-export const useLang = create<{ lang: Lang; setLang: (l: Lang) => void }>((set) => ({
-  lang: process.env.NODE_ENV === 'test' ? 'ko' : initialLang(),
-  setLang: (lang) => set({ lang }),
-}));
+type LangState = { lang: Lang; /** 설정에서 직접 골랐는가 */ chosen: boolean; setLang: (l: Lang) => void };
+
+/**
+ * 지금 언어. 설정에서 고르면 기기에 저장해 다음 실행에도 쓴다 (고른 적이 없으면 늘 기기 언어를 따른다).
+ * 웹 주소의 ?lang=은 저장한 값보다 앞선다.
+ */
+export const useLang = create<LangState>()(
+  persist(
+    (set) => ({
+      lang: process.env.NODE_ENV === 'test' ? 'ko' : initialLang(),
+      chosen: false,
+      setLang: (lang) => set({ lang, chosen: true }),
+    }),
+    {
+      name: 'movestack.lang',
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({ lang: s.lang, chosen: s.chosen }),
+      merge: (saved, current) => {
+        const p = saved as Partial<LangState> | undefined;
+        return p?.chosen && p.lang && !urlLang() ? { ...current, lang: p.lang, chosen: true } : current;
+      },
+    },
+  ),
+);
 
 type Pattern = { re: RegExp; names: string[]; out: string };
 
