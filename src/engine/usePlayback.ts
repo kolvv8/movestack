@@ -7,7 +7,7 @@ import { moveByKey } from '@/data/design';
 
 import { PlayClock } from './clock';
 import { transitionBeats } from './cue';
-import type { Grade } from './score';
+import type { Grade } from '@shared/score';
 import { blockAt, type PlayBlock, type Timeline } from './timeline';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());

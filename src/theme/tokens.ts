@@ -2,6 +2,7 @@
  * 디자인 토큰. design/README.md "디자인 토큰"의 값이며, 앱의 모든 색, 크기, 모양은 여기서만 가져온다.
  * 색 리터럴은 이 폴더 밖에서 쓰지 않는다 (ESLint로 막음).
  */
+import type { Difficulty } from '@shared/data';
 
 /** README 색 표 (sRGB 근사 hex). 아래 "추가" 묶음은 프로토타입이 쓰는데 표에 없던 색으로, README에도 반영했다. */
 export const color = {
@@ -137,8 +138,8 @@ export const layout = {
   webPhoneWidth: 402,
 } as const;
 
-/** 무브 난이도 1~4 */
-export type Difficulty = 1 | 2 | 3 | 4;
+/** 무브 난이도 1~4 (shared/data.ts) */
+export type { Difficulty };
 
 /** 무브 난이도 색. 밝은 바탕과 어두운 바탕 (README "무브 난이도 색") */
 export const difficultyColor: Record<'light' | 'dark', Record<Difficulty, { bg: ColorName; fg: ColorName; stripe?: ColorName }>> = {

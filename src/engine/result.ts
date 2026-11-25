@@ -5,7 +5,7 @@ import type { SectionName } from '@/data/design';
 import { songBlocks, type SongId } from '@/data/songs';
 import type { Difficulty } from '@/theme/tokens';
 
-import { scoreBlocks, SECTIONS, type Grade, type ScoreResult } from './score';
+import { scoreBlocks, SECTIONS, type Grade, type ScoreResult } from '@shared/score';
 import { judgeDemo, songTimeline } from './timeline';
 
 export type RecordBlock = { move: string; name: string; difficulty: Difficulty; section: SectionName; grade: Grade };

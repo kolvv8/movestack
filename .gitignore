@@ -22,3 +22,7 @@ expo-env.d.ts
 tools/.cache/
 __pycache__/
 coverage/
+
+# 웹 사이트와 서버 빌드 결과
+web/dist/
+server/dist/

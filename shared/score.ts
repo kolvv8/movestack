@@ -6,8 +6,7 @@
  * - 판정 불가: 점수와 만점 모두에서 뺀다. 판정된 무브가 80% 미만이면 챌린지 랭킹에 올리지 않는다
  * - 별: 얻은 점수 / 만점이 0.9 이상 5개, 0.72 이상 4개, 0.5 이상 3개, 0.3 이상 2개, 0.12 이상 1개
  */
-import type { DemoGrade, SectionName } from '@/data/design';
-import type { Difficulty } from '@/theme/tokens';
+import type { DemoGrade, Difficulty, SectionName } from './data';
 
 export type Grade = DemoGrade | 'u';
 

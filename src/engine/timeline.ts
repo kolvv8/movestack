@@ -11,8 +11,8 @@ import { poseOf } from '@/figures/pose';
 import type { Difficulty } from '@/theme/tokens';
 
 import type { Segment } from './clock';
-import type { Grade } from './score';
-import { checkTransition } from './transitions';
+import type { Grade } from '@shared/score';
+import { checkTransition } from '@shared/transitions';
 
 export type PlayBlock = {
   at: number;

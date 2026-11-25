@@ -4,7 +4,7 @@ import { Card, DarkCard } from '@/components/Card';
 import { DifficultyFill } from '@/components/Move';
 import { StarRow } from '@/components/Score';
 import { Txt } from '@/components/Txt';
-import { GRADE_NAME, SECTIONS, type Grade, type ScoreResult } from '@/engine/score';
+import { GRADE_NAME, SECTIONS, type Grade, type ScoreResult } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { tr } from '@/i18n';
 import { color, radius, type Difficulty } from '@/theme/tokens';

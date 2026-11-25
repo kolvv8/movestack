@@ -10,7 +10,7 @@ import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { moveByKey } from '@/data/design';
 import { cue } from '@/engine/cue';
-import { scoreBlocks, type Grade } from '@/engine/score';
+import { scoreBlocks, type Grade } from '@shared/score';
 import { judgeDemo, type Timeline } from '@/engine/timeline';
 import { usePlayback } from '@/engine/usePlayback';
 import { minePose } from '@/figures/dance';

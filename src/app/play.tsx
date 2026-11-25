@@ -6,7 +6,7 @@ import { toast } from '@/components/Overlay';
 import { PlayStage } from '@/components/PlayStage';
 import { songBlocks, songById } from '@/data/songs';
 import type { RecordBlock } from '@/engine/result';
-import type { Grade } from '@/engine/score';
+import type { Grade } from '@shared/score';
 import { practiceTimeline, songTimeline, withoutPower } from '@/engine/timeline';
 import { finishPlay, go } from '@/nav/actions';
 import { useScreen } from '@/nav/useScreen';

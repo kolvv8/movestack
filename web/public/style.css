@@ -1,0 +1,42 @@
+/* 색과 글꼴은 design/README.md 토큰 (INK, BG, ACC, ACD, DK, DMU, WHITE)과 앱 글꼴 MoveStack */
+@font-face {
+  font-family: 'MoveStack';
+  src: url('/fonts/MoveStack-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  --ink: #171b22;
+  --bg: #f3f6f9;
+  --acc: #bf2374;
+  --acd: #9c005a;
+  --dk: #12161d;
+  --dmu: #cdd1d8;
+  --white: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: var(--dk);
+  color: var(--white);
+  font-family: 'MoveStack', system-ui, sans-serif;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+}
+main { width: 100%; max-width: 402px; display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font-size: 56px; line-height: 1; font-weight: 400; letter-spacing: 0.02em; }
+p { margin: 0; font-size: 18px; line-height: 1.45; color: var(--dmu); }
+.lead-en { font-size: 16px; }
+.button {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 56px; margin-top: 16px; border-radius: 16px;
+  background: var(--acc); color: var(--white); text-decoration: none; font-size: 18px;
+  box-shadow: 0 4px 0 var(--acd);
+}
+footer { margin-top: 40px; font-size: 14px; color: var(--dmu); }
+footer a { color: var(--dmu); }

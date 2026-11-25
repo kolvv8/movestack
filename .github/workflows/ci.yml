@@ -9,8 +9,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Render는 이 검사가 모두 통과한 커밋만 배포한다 (render.yaml autoDeployTrigger: checksPass)
 jobs:
-  check:
+  app:
+    name: 앱
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,5 +30,59 @@ jobs:
         run: npm test -- --ci
       - name: 무브 전환 검사
         run: npm run check:transitions
+      - name: Blueprint 검사
+        run: npm run check:render
       - name: 웹 빌드
         run: npm run build:web
+      - name: 웹 사이트 빌드
+        run: node web/build.mjs
+
+  server:
+    name: 서버
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: movestack
+          POSTGRES_PASSWORD: movestack
+          POSTGRES_DB: movestack_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U movestack"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+      valkey:
+        image: valkey/valkey:8
+        ports:
+          - 6379:6379
+    env:
+      TEST_DATABASE_URL: postgres://movestack:movestack@localhost:5432/movestack_test
+      TEST_KV_URL: redis://localhost:6379/1
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: 린트
+        run: npm run lint
+      - name: 타입 검사
+        run: npm run typecheck
+      - name: 테스트 (Postgres, Valkey)
+        run: npm test
+      - name: DB 변경 파일 확인 (schema.ts를 바꾸고 변경 파일을 안 만들면 실패)
+        run: |
+          npx drizzle-kit generate --name ci-check
+          git status --porcelain drizzle
+          test -z "$(git status --porcelain drizzle)"
+      - name: 빌드
+        run: npm run build

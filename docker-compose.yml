@@ -1,0 +1,25 @@
+# 로컬 개발과 서버 테스트용 Postgres와 Valkey (Render의 Postgres 17, Key Value와 같은 종류)
+# 호스트 포트는 55432, 56379 (이 PC에 깔린 Postgres와 겹치지 않게)
+# 띄우기: docker compose up -d   멈추기: docker compose down
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: movestack
+      POSTGRES_PASSWORD: movestack
+      POSTGRES_DB: movestack
+    ports:
+      - '55432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U movestack']
+      interval: 2s
+      retries: 20
+  valkey:
+    image: valkey/valkey:8
+    ports:
+      - '56379:6379'
+volumes:
+  pgdata: {}

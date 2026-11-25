@@ -6,7 +6,7 @@ import path from 'path';
 
 import { levelBlocks, moves, type LevelKey } from '@/data/design';
 import { cue, transitionBeats } from '@/engine/cue';
-import { scoreBlocks, stars, type ScoredBlock } from '@/engine/score';
+import { scoreBlocks, stars, type ScoredBlock } from '@shared/score';
 import { poseOf } from '@/figures/pose';
 
 const demo = (lv: LevelKey): ScoredBlock[] => levelBlocks(lv).map((b) => ({ difficulty: b.difficulty, section: b.section, grade: b.demoGrade ?? 'a' }));

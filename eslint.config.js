@@ -36,10 +36,11 @@ const designRules = {
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'design/*', 'tools/.cache/*', 'coverage/*'],
+    // 서버와 웹은 각자 린트 설정을 쓴다 (server/eslint.config.js)
+    ignores: ['dist/*', 'design/*', 'tools/.cache/*', 'coverage/*', 'server/**', 'web/**'],
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'shared/**/*.ts'],
     // 토큰 파일과, 기대값으로 색을 적는 테스트는 뺀다
     ignores: ['src/theme/**', 'src/**/__tests__/**'],
     rules: designRules,

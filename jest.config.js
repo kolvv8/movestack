@@ -9,7 +9,8 @@ const [babelJest, options] = preset.transform[JS];
 module.exports = {
   preset: 'jest-expo',
   setupFiles: ['./jest.setup.js'],
-  testPathIgnorePatterns: ['/node_modules/', '/design/', '/dist/', '/src/__tests__/variants.ts'],
+  // 서버 테스트는 server/에서 Vitest로 돌린다
+  testPathIgnorePatterns: ['/node_modules/', '/design/', '/dist/', '/server/', '/web/', '/src/__tests__/variants.ts'],
   testTimeout: 30000,
   transform: {
     ...preset.transform,

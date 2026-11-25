@@ -1,13 +1,117 @@
-# Render Blueprint. 서버와 배포는 모두 여기서 관리한다.
-# 1단계: 웹 데모(Expo 웹 빌드) 정적 사이트만 둔다.
-# 5-1단계에서 API(Web Service), Postgres, Key Value, Cron Job, 웹(랜딩, 방 링크) 정적 사이트를 더한다.
+# Render Blueprint. 서버와 배포는 모두 여기서 관리한다 (리전 싱가포르: 한국과 인도 팬 양쪽에 가깝다).
+# - 비밀 값은 저장소에 두지 않는다. JWT_SECRET은 Render가 만들고(generateValue),
+#   RENDER_API_KEY는 처음 적용할 때 대시보드에서 넣는다(sync: false).
+# - 서버 서비스는 GitHub CI가 통과한 커밋만 배포한다 (autoDeployTrigger: checksPass).
+# - 데이터 원본은 Postgres. Key Value(무료)는 방, 출석, 랭킹 정렬, 요청 제한용 캐시라 비워져도 다시 만든다.
+# 구조와 운영은 docs/server.md.
+
+envVarGroups:
+  - name: movestack-server
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WORKFLOW_SLUG
+        value: movestack-jobs
+
+databases:
+  - name: movestack-db
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: '17'
+    databaseName: movestack
+    user: movestack
+    # 외부 접속은 막고 같은 리전 내부망으로만 붙는다
+    ipAllowList: []
 
 services:
+  - type: keyvalue
+    name: movestack-kv
+    plan: free
+    region: singapore
+    # 모든 키에 만료 시간을 두고, 메모리가 차면 만료가 가까운 키부터 비운다
+    maxmemoryPolicy: volatile-lru
+    ipAllowList: []
+
+  # API: REST와 WebSocket(로비, 배틀 동시 시작)
+  - type: web
+    name: movestack-api
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: cd server && npm ci && npm run build
+    # DB 변경을 배포 직전에 적용한다. 실패하면 배포하지 않는다
+    preDeployCommand: node server/dist/migrate.js
+    startCommand: node server/dist/index.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    maxShutdownDelaySeconds: 30
+    buildFilter:
+      paths: ['server/**', 'shared/**', 'design/data/**']
+    domains:
+      - api.movestackapp.xyz
+    envVars:
+      - fromGroup: movestack-server
+      - key: DATABASE_URL
+        fromDatabase:
+          name: movestack-db
+          property: connectionString
+      - key: KV_URL
+        fromService:
+          type: keyvalue
+          name: movestack-kv
+          property: connectionString
+      - key: RENDER_API_KEY
+        sync: false
+
+  # Workflows: 기록 검증과 랭킹 반영, 끝난 방 정리 같은 다시 시도가 필요한 일 (server/src/workflows.ts)
+  - type: workflow
+    name: movestack-jobs
+    runtime: node
+    region: singapore
+    buildCommand: cd server && npm ci && npm run build
+    startCommand: node server/dist/workflows.js
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ['server/**', 'shared/**', 'design/data/**']
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: movestack-db
+          property: connectionString
+      - key: KV_URL
+        fromService:
+          type: keyvalue
+          name: movestack-kv
+          property: connectionString
+
+  # Workflows에는 예약 실행이 없어서 Cron Job이 10분마다 maintenance 작업을 시작한다 (UTC 기준)
+  - type: cron
+    name: movestack-cron
+    runtime: node
+    plan: starter
+    region: singapore
+    schedule: '*/10 * * * *'
+    buildCommand: cd server && npm ci && npm run build
+    startCommand: node server/dist/cron.js
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ['server/**', 'shared/**']
+    envVars:
+      - fromGroup: movestack-server
+      - key: RENDER_API_KEY
+        sync: false
+
+  # 웹 데모 (Expo 웹 빌드)
   - type: web
     name: movestack-play
     runtime: static
     buildCommand: npm ci && npm run build:web
     staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ['src/**', 'shared/**', 'assets/**', 'design/data/**', 'app.json', 'package.json', 'package-lock.json']
     # expo-router 단일 페이지 빌드라 모든 경로를 index.html로 보낸다
     routes:
       - type: rewrite
@@ -23,3 +127,15 @@ services:
         value: public, max-age=31536000, immutable
     domains:
       - play.movestackapp.xyz
+
+  # 웹: 랜딩, 방 링크 대체 페이지, 딥링크 연결 파일, 약관, 개인정보 처리방침 (web/)
+  - type: web
+    name: movestack-web
+    runtime: static
+    buildCommand: node web/build.mjs
+    staticPublishPath: ./web/dist
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths: ['web/**']
+    domains:
+      - movestackapp.xyz

@@ -10,7 +10,7 @@ import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { levelBlocks, moveByKey, type DemoGrade, type LevelKey } from '@/data/design';
 import { cue } from '@/engine/cue';
-import { GRADE_NAME } from '@/engine/score';
+import { GRADE_NAME } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { poseOf } from '@/figures/pose';
 import { useScreen } from '@/nav/useScreen';

@@ -2,8 +2,8 @@
  * 무브 사이 전환 검사와 레벨별 기준. design/design/tools/transition-check.mjs의 state(), check()를 옮기고,
  * README "무브 차트 만들기 규칙"의 레벨별 기준(2026-11-19)을 더했다.
  */
-import { moveByKey } from '@/data/design';
-import { poseOf } from '@/figures/pose';
+import { moveByKey } from './data';
+import { poseOf } from './pose';
 
 const FLOOR = new Set(['floor', 'kickout', 'sixstep', 'windmill', 'freeze', 'hstand', 'hspin', 'knee']);
 const LOW = new Set(['down', 'lunge']);

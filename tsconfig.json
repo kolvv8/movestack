@@ -8,9 +8,10 @@
     "paths": {
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"],
-      "@/design/*": ["./design/*"]
+      "@/design/*": ["./design/*"],
+      "@shared/*": ["./shared/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": ["node_modules", "design", "dist", "tools/.cache"]
+  "exclude": ["node_modules", "design", "dist", "tools/.cache", "server", "web"]
 }

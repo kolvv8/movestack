@@ -10,7 +10,7 @@ import { VideoBox } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { levelBlocks } from '@/data/design';
-import { GRADE_NAME } from '@/engine/score';
+import { GRADE_NAME } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { useScreen } from '@/nav/useScreen';
 import { color, font, radius, shadow } from '@/theme/tokens';

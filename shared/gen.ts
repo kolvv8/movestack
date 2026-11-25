@@ -2,11 +2,10 @@
  * 무브 차트 만들기. design/design/tools/move-stack-build.js의 gen(seed, lv)와 grade()를 그대로 옮겼다.
  * 같은 seed와 레벨이면 원본과 같은 차트가 나온다 (src/__tests__/engine.test.ts가 비교한다).
  * 예시 곡 B와 C의 차트를 만든다. 원본 gen()은 레벨별 기준을 따로 보지 않으므로,
- * 기준(transitions.ts)을 통과하는 seed를 골라 곡 데이터(songs.ts)에 적어 둔다.
+ * 기준(transitions.ts)을 통과하는 seed를 골라 곡 데이터(shared/songs.ts)에 적어 둔다.
  */
-import { moves, type ChartBlock, type DemoGrade, type SectionName } from '@/data/design';
-import { poseOf } from '@/figures/pose';
-import type { Difficulty } from '@/theme/tokens';
+import { moves, type ChartBlock, type DemoGrade, type Difficulty, type SectionName } from './data';
+import { poseOf } from './pose';
 
 const SECTION_NAMES: SectionName[] = ['인트로', '벌스', '후렴', '아웃트로'];
 /** 구간 박 수와 세기 (1 조용함, 2 보통, 3 고조) */
