@@ -57,6 +57,15 @@ CI는 schema.ts만 바꾸고 변경 파일을 빠뜨리면 실패한다.
 
 비밀 값은 저장소에 넣지 않는다. 바꿀 때는 Render 대시보드에서 값을 바꾸고 서비스를 다시 배포한다. JWT_SECRET을 바꾸면 기존 게스트 토큰이 모두 무효가 된다.
 
+## 방 링크와 딥링크
+
+- 방 링크는 `https://movestackapp.xyz/room/코드`. 앱이 깔려 있으면 앱이 바로 열리고(iOS 유니버설 링크, Android 앱 링크), 아니면 웹의 대체 페이지(`web/public/room.html`)가 웹 데모로 이어 준다
+- 앱 쪽 설정은 `app.json`의 `ios.associatedDomains`와 `android.intentFilters`. 직접 빌드한 앱(EAS)에서만 동작한다 (Expo Go 아님)
+- 웹 쪽 연결 파일은 movestack-web 빌드가 만든다. Render 대시보드 movestack-web의 Environment에 공개 값 두 개를 넣고 다시 배포한다
+  - `APPLE_TEAM_ID`: Apple 개발자 팀 ID 10자리
+  - `ANDROID_CERT_SHA256`: 앱 서명 인증서의 SHA-256 지문 (`eas credentials`에서 볼 수 있다. 여럿이면 쉼표로)
+- 개발 빌드: `eas login` 다음 `eas build --profile development --platform ios` (처음 한 번 Apple 계정 로그인). 프로필은 `eas.json`
+
 ## 장애 대응
 
 | 증상 | 확인 | 조치 |

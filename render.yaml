@@ -137,5 +137,20 @@ services:
     autoDeployTrigger: checksPass
     buildFilter:
       paths: ['web/**']
+    # 방 링크는 앱이 없으면 대체 페이지로
+    routes:
+      - type: rewrite
+        source: /room/*
+        destination: /room.html
+    headers:
+      - path: /.well-known/apple-app-site-association
+        name: Content-Type
+        value: application/json
+    # 딥링크 연결 파일에 쓰는 공개 값 (web/build.mjs). 정해지면 대시보드에서 넣는다
+    envVars:
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: ANDROID_CERT_SHA256
+        sync: false
     domains:
       - movestackapp.xyz

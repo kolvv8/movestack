@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MOVE STACK 개인정보 처리방침</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="doc">
+      <h1>개인정보 처리방침</h1>
+      <p class="note">전문가 확인 전 초안입니다. 해커톤 시범 운영(2026년 11월 기준)의 내용이며 출시 전에 바뀔 수 있습니다.</p>
+
+      <h2>카메라와 영상</h2>
+      <p>자세 인식과 판정은 기기 안에서만 합니다. 플레이 영상, 사진, 몸 자세 데이터는 서버에 올리지 않습니다. 연습 영상은 기본으로 기기에만 남고 얼굴 가리기가 켜져 있습니다.</p>
+
+      <h2>서버에 저장하는 것</h2>
+      <ul>
+        <li>게스트 식별자: 가입 없이 시작할 때 만드는 무작위 값</li>
+        <li>보이는 이름: "게스트 번호" 또는 직접 정한 이름, 방에서 쓴 이름</li>
+        <li>플레이 기록: 곡, 레벨, 무브마다의 판정, 점수, 최고 콤보, 시작과 끝 시각</li>
+        <li>전체 랭킹 참여 여부 (설정의 "전체 랭킹에 이름 보이기")</li>
+        <li>배틀 방 참여 기록과 그 판의 점수</li>
+      </ul>
+      <p>요청을 지나치게 많이 보내는 것을 막으려고 접속 주소(IP)를 1분 단위로 세지만 저장하지 않습니다. 연락처, 위치, 광고 식별자는 받지 않습니다.</p>
+
+      <h2>쓰는 곳</h2>
+      <p>기록 검증, 주간 랭킹, 배틀 방, 부정 사용 막기에만 씁니다.</p>
+
+      <h2>보관과 서버 위치</h2>
+      <p>서버는 Render의 싱가포르 리전에 있습니다(국외 이전). 기록은 계정이 있는 동안 보관하고, 닫힌 방의 기록은 30일 뒤 지웁니다. 기기에는 로그인 토큰(보안 저장소), 설정, 아직 올리지 못한 기록이 남습니다.</p>
+
+      <h2>지우기와 문의</h2>
+      <p>계정과 기록 삭제, 열람 요청은 문의처로 받습니다. 문의처: 출시 전에 채웁니다.</p>
+
+      <h2 lang="en">Privacy Policy (English)</h2>
+      <div lang="en">
+        <p class="note">Draft pending expert review, for the hackathon trial (November 2026). It may change before launch.</p>
+        <p>Pose recognition and judging happen only on your device. Play videos, photos and body pose data are never uploaded. Practice videos stay on your device by default, with face blur on.</p>
+        <p>We store a random guest ID, your display name (a guest number or a name you choose, and your name in rooms), play records (song, level, per-move judgments, score, best combo, start and end time), whether you take part in the overall ranking, and battle room participation and scores. We count requests per IP address for one minute to stop abuse, but don't store them. We don't collect contacts, location or advertising IDs.</p>
+        <p>We use this only to verify records, run the weekly ranking and battle rooms, and prevent abuse. Servers are in Render's Singapore region. Records are kept while your account exists; closed room data is deleted after 30 days. To request access or deletion, contact us (contact details will be added before launch).</p>
+      </div>
+      <p><a href="/">MOVE STACK</a></p>
+    </main>
+  </body>
+</html>

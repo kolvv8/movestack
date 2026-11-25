@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { Row } from '@/components/Bits';
 import { SecondaryButton, SmallButton, TextButton } from '@/components/Buttons';
@@ -15,6 +15,7 @@ import { Txt } from '@/components/Txt';
 import { updateMe } from '@/api/session';
 import { useLang } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
+import { APP_LINK_HOST } from '@/config';
 import { useApp } from '@/state/app';
 import { setPref, usePrefs, type Prefs } from '@/state/prefs';
 
@@ -113,9 +114,12 @@ export default function Settings() {
       </ListCard>
       <Head>지원</Head>
       <ListCard>
-        {['공지사항', '도움말', '문의하기', '이용약관', '개인정보 처리방침'].map((l, i) => (
+        {['공지사항', '도움말', '문의하기'].map((l, i) => (
           <ListRow key={l} first={i === 0} label={l} right={<Go />} onPress={soon} />
         ))}
+        {/* 약관과 개인정보 처리방침은 웹 사이트의 페이지를 연다 (web/public) */}
+        <ListRow label="이용약관" right={<Go />} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/terms.html`)} />
+        <ListRow label="개인정보 처리방침" right={<Go />} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/privacy.html`)} />
         <ListRow label="버전" right="1.0.0" />
       </ListCard>
       <SecondaryButton label="로그아웃" onPress={() => nav.press('nlg')} />
