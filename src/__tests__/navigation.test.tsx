@@ -7,7 +7,7 @@ import type { ReactElement } from 'react';
 
 import { useToast } from '@/components/Overlay';
 import { screens, type ScreenButton } from '@/data/design';
-import { BACK_LABEL, finishPlay, go, resolve, setStackReader, tabTarget } from '@/nav/actions';
+import { BACK_LABEL, finishPlay, go, resolve, setStackReader, stackNames, tabTarget } from '@/nav/actions';
 import { useApp } from '@/state/app';
 
 import { VARIANTS } from './variants';
@@ -133,6 +133,15 @@ describe('역할과 기록에 따라 바뀌는 대상 (README "이동")', () => 
   it('영상 분석 실패 상황에서 분석 결과로 가면 무브를 못 읽은 영상', () => {
     useApp.getState().set({ failure: 'analysis' });
     expect(resolve('can')).toBe('nrf');
+  });
+});
+
+describe('화면 스택 읽기', () => {
+  it('expo-router의 루트 경로(__root) 아래 Stack까지 내려가 화면 이름을 읽는다', () => {
+    expect(stackNames({ routes: [{ name: '__root', state: { routes: [{ name: 'home' }, { name: 'bmk' }, { name: 'blb' }] } }] })).toEqual(['home', 'bmk', 'blb']);
+    expect(stackNames({ routes: [{ name: '__root', state: { routes: [{ name: 'spl' }] } }] })).toEqual(['spl']);
+    expect(stackNames({ routes: [{ name: 'home' }, { name: 'song' }] })).toEqual(['home', 'song']);
+    expect(stackNames(undefined)).toEqual([]);
   });
 });
 

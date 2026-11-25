@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { View } from 'react-native';
 
 import { Row } from '@/components/Bits';
@@ -8,8 +9,8 @@ import { Avatar } from '@/components/People';
 import { StarRow } from '@/components/Score';
 import { Txt } from '@/components/Txt';
 import { tr, useLang } from '@/i18n';
-import { levelBlocks } from '@/data/design';
 import { DEMO_ROOM, roomLink } from '@/config';
+import { songBlocks, songById, type SongId } from '@/data/songs';
 import { color, radius, shadow, type ColorName } from '@/theme/tokens';
 
 export type Player = { letter: string; name: string; tone: ColorName };
@@ -41,8 +42,12 @@ export function PlayerTile({ p, status, ready, compact }: { p: Player; status: s
   );
 }
 
-/** 방 코드 카드: 코드 여섯 칸, 방 링크, 링크 복사, QR 보기, 팔로잉 초대 */
-export function RoomCodeCard({ onPress }: { onPress: (to: string) => void }) {
+/** 방 코드 카드: 코드 여섯 칸, 방 링크, 링크 복사(클립보드에 복사), QR 보기, 팔로잉 초대 */
+export function RoomCodeCard({ onPress, code = DEMO_ROOM }: { onPress: (to: string) => void; code?: string }) {
+  const copy = () => {
+    void Clipboard.setStringAsync(`https://${roomLink(code)}`).catch(() => undefined);
+    onPress('t4');
+  };
   return (
     <Card r={20} padding={14} style={{ paddingHorizontal: 16, gap: 10 }}>
       <Row justify="space-between" align="baseline">
@@ -50,11 +55,11 @@ export function RoomCodeCard({ onPress }: { onPress: (to: string) => void }) {
           방 코드
         </Txt>
         <Txt size={13} color="MUT">
-          {roomLink(DEMO_ROOM)}
+          {roomLink(code)}
         </Txt>
       </Row>
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        {DEMO_ROOM.split('').map((c, i) => (
+        {code.split('').map((c, i) => (
           <View key={i} style={{ flex: 1, height: 50, borderRadius: radius.r10, backgroundColor: color.BG, borderWidth: 1, borderColor: color.LINE, alignItems: 'center', justifyContent: 'center' }}>
             <Txt size={26} lh={1}>
               {c}
@@ -63,7 +68,7 @@ export function RoomCodeCard({ onPress }: { onPress: (to: string) => void }) {
         ))}
       </View>
       <Row>
-        <SmallButton label="링크 복사" variant="outline" style={{ flex: 1 }} onPress={() => onPress('t4')} />
+        <SmallButton label="링크 복사" variant="outline" style={{ flex: 1 }} onPress={copy} />
         <SmallButton label="QR 보기" variant="outline" style={{ flex: 1 }} onPress={() => onPress('t5')} />
         <SmallButton label="팔로잉 초대" variant="outline" style={{ flex: 1 }} onPress={() => onPress('t6')} />
       </Row>
@@ -72,42 +77,63 @@ export function RoomCodeCard({ onPress }: { onPress: (to: string) => void }) {
 }
 
 /** 로비 곡 카드 (어두운 카드에 차트 한 줄) */
-export function LobbySong() {
+export function LobbySong({ songId = 'a', level = 2 }: { songId?: SongId; level?: number }) {
+  const song = songById(songId);
+  const blocks = songBlocks(songId, level);
   return (
     <DarkCard r={18} padding={12} style={{ paddingHorizontal: 16, gap: 8 }}>
       <Row justify="space-between" align="baseline">
         <Txt size={19} color="WHITE">
-          예시 곡 A
+          {song.title}
         </Txt>
-        <Txt size={13} color="DMU">
-          118 BPM, Lv 2, 무브 25개
-        </Txt>
+        <Txt size={13} color="DMU">{`${song.bpm} BPM, Lv ${level}, 무브 ${blocks.length}개`}</Txt>
       </Row>
-      <ChartLine blocks={levelBlocks('Lv 2')} />
+      <ChartLine blocks={blocks} />
     </DarkCard>
   );
 }
 
-/** 로비 (3-2 방장, 3-10 게스트) */
-export function Lobby({ players, cta, note, onPress }: { players: { p: Player; status: string; ready: boolean }[]; cta: string; note: string; onPress: (to: string) => void }) {
-  const rows = [players.slice(0, 2), players.slice(2, 4)];
+/**
+ * 로비 (3-2 방장, 3-10 게스트). 방에 들어가 있으면 실제 방(code, 곡, onCta), 아니면 예시 데이터로
+ * 시작하기가 바로 배틀 플레이로 간다 (startB).
+ */
+export function Lobby({
+  players,
+  cta,
+  note,
+  onPress,
+  onCta,
+  code,
+  songId,
+  level,
+}: {
+  players: { p: Player; status: string; ready: boolean }[];
+  cta: string;
+  note?: string;
+  onPress: (to: string) => void;
+  onCta?: () => void;
+  code?: string;
+  songId?: SongId;
+  level?: number;
+}) {
+  const rows = [players.slice(0, 2), players.slice(2, 4)].filter((r) => r.length);
   return (
     <>
-      <RoomCodeCard onPress={onPress} />
+      <RoomCodeCard onPress={onPress} code={code} />
       {rows.map((r, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
-          {r.map((x) => (
-            <PlayerTile key={x.p.name} {...x} />
+          {r.map((x, j) => (
+            <PlayerTile key={j} {...x} />
           ))}
         </View>
       ))}
-      <LobbySong />
+      <LobbySong songId={songId} level={level} />
       <TipBox style={{ borderRadius: radius.r16 }}>
         <Txt size={14} lh={1.5}>
           어려운 무브일수록 점수가 크고 후렴은 2배입니다. 점수가 같으면 최고 콤보가 긴 사람이 앞섭니다
         </Txt>
       </TipBox>
-      <BottomCTA primary={{ label: cta, onPress: () => onPress('startB') }} note={note} />
+      <BottomCTA primary={{ label: cta, onPress: onCta ?? (() => onPress('startB')) }} note={note} />
     </>
   );
 }

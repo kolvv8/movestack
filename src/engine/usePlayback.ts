@@ -44,6 +44,11 @@ type Options = {
   rate?: number;
   /** 이 박에서 끝낸다 (개발용 빨리 끝내기). 남은 무브는 데모 판정 그대로 매긴다 */
   endBeat?: number;
+  /**
+   * 배틀의 시작 시각 (이 기기 시계, epoch ms). 주면 그 순간에 음원을 기다리지 않고 시작하고,
+   * 이미 지났으면 지난 만큼의 박부터 시작한다 (모두 같은 박을 추도록)
+   */
+  startAt?: number | null;
   /** 무브가 끝날 때 판정한다 */
   judge: (b: PlayBlock, rate: number) => Grade;
   onJudge?: (i: number, grade: Grade, grades: readonly Grade[]) => void;
@@ -77,7 +82,16 @@ export function usePlayback(opts: Options) {
     let frame = 0;
     grades.current = [];
     void setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
-    clock.start(now());
+    const startAt = latest.current.startAt ?? null;
+    const begin = now() + (startAt == null ? 0 : Math.max(0, startAt - Date.now()));
+    let begun = false;
+    const beginClock = (t: number) => {
+      begun = true;
+      if (startAt == null) return clock.start(t);
+      const late = Math.max(0, Date.now() - startAt) / 1000;
+      clock.start(t, { immediate: true, fromBeat: late / clock.beatSec });
+    };
+    if (begin <= now()) beginClock(now());
 
     const judgeUpTo = (beat: number) => {
       const g = grades.current;
@@ -92,6 +106,14 @@ export function usePlayback(opts: Options) {
     const loop = () => {
       if (!alive) return;
       const t = now();
+      if (!begun) {
+        if (t < begin) {
+          listeners.forEach((fn) => fn());
+          frame = requestAnimationFrame(loop);
+          return;
+        }
+        beginClock(t);
+      }
       clock.tick(t);
       const raw = clock.beat(t);
       const b = Math.min(raw, end);

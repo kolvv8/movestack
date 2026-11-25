@@ -31,6 +31,21 @@ export function setStackReader(fn: () => string[]) {
   readStack = fn;
 }
 
+type NavState = { routes: { name: string; state?: NavState }[] } | undefined;
+
+/**
+ * 내비게이션 상태에서 화면 스택의 이름들. expo-router는 앱의 Stack을 루트 경로 하나(__root) 아래에 두므로
+ * 경로가 하나뿐이고 안에 상태가 있으면 그 안으로 내려간다.
+ */
+export function stackNames(state: NavState): string[] {
+  let s = state;
+  while (s && s.routes.length === 1 && s.routes[0]!.state) s = s.routes[0]!.state;
+  return s?.routes.map((r) => r.name) ?? [];
+}
+
+/** 지금 맨 위 화면 이름 (방 시작 알림이 로비에 있을 때만 배틀로 넘어가게) */
+export const readStackTop = () => readStack().at(-1);
+
 const href = (k: ScreenKey, params?: Record<string, string>) =>
   (params ? { pathname: `/${k}`, params } : `/${k}`) as Href;
 

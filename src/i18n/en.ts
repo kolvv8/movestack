@@ -249,6 +249,10 @@ export const en: Record<string, string> = {
   '별 1개': '1 star',
   '빠르기를 70%로 낮춰 볼까요?': 'Slow down to 70%?',
   '기록은 연결되면 올립니다': "Your record will upload when you're back online",
+  '방을 찾을 수 없어요': "We couldn't find that room",
+  '방이 가득 찼어요': 'This room is full',
+  '연결이 끊겼어요. 다시 잇는 중': 'Connection lost. Reconnecting',
+  '3초 뒤 시작합니다': 'Starting in 3 seconds',
   '원래 빠르기': 'Original tempo',
 
   // 결과
@@ -327,6 +331,16 @@ export const en: Record<string, string> = {
  */
 export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   // 문장
+  // 로비와 배틀 결과 (실제 방의 이름이 들어간다)
+  ['{name}이 자리를 잡는 중입니다. 지금 시작하면 {n}명으로 진행됩니다', '{name} is getting in position. Start now to play with {n}'],
+  ['{name}가 자리를 잡는 중입니다. 지금 시작하면 {n}명으로 진행됩니다', '{name} is getting in position. Start now to play with {n}'],
+  ['준비됐어요를 누르면 방장 {name}이 시작할 수 있습니다', "Tap I'm ready so host {name} can start"],
+  ['준비됐어요를 누르면 방장 {name}가 시작할 수 있습니다', "Tap I'm ready so host {name} can start"],
+  ['계정을 만들면 {name}과 서로 팔로우되고 이 기록이 남아요', 'Make an account to follow each other with {name} and keep this record'],
+  ['계정을 만들면 {name}와 서로 팔로우되고 이 기록이 남아요', 'Make an account to follow each other with {name} and keep this record'],
+  ['{a}과 {b}에서 점수 차이가 났습니다', 'The gap came from {a} and {b}'],
+  ['{a}와 {b}에서 점수 차이가 났습니다', 'The gap came from {a} and {b}'],
+  ['{a}에서 점수 차이가 났습니다', 'The gap came from {a}'],
   ['무브 {n}개 중 {n2}개를 판정했습니다. {move}는 끝 자세를 읽지 못해 점수와 만점에서 뺐습니다', "We judged {n2} of {n} moves. We couldn't read the end pose of {move}, so it was left out of your score and max score"],
   ['무브 {n}개 중 {n2}개를 판정했습니다. {move}은 끝 자세를 읽지 못해 점수와 만점에서 뺐습니다', "We judged {n2} of {n} moves. We couldn't read the end pose of {move}, so it was left out of your score and max score"],
   ['이 차트에는 파워 무브가 {n}번 나와요', 'This chart has {n} power moves'],
@@ -378,4 +392,6 @@ export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   ['약 {n}분', 'About {n} min'],
   ['빠르기 {range}', 'Tempo {range}'],
   ['무브 팁 {move}', 'Move tip {move}'],
+  // 가장 넓은 틀이라 맨 끝에 (배틀 결과의 "지우 1위")
+  ['{name} 1위', '{name} is #1'],
 ];

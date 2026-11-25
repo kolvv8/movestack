@@ -67,6 +67,10 @@ type Props = {
   onEnd: (grades: Grade[]) => void;
   side?: ReactNode;
   battle?: boolean;
+  /** 배틀 시작 시각 (이 기기 시계, epoch ms): 모두 같은 순간에 시작한다 */
+  startAt?: number | null;
+  /** 실제 방의 참가자 (없으면 예시 참가자). 다른 사람 점수는 곡이 끝나 결과가 들어오기 전까지 "-" */
+  rivals?: { name: string; tone: ColorName; me: boolean }[];
 };
 
 /**
@@ -74,10 +78,10 @@ type Props = {
  * 음원과 박 시계에 맞춰 지금 무브가 바뀌고, 무브가 끝날 때 판정이 잠깐 뜨며, 점수와 콤보가 쌓인다.
  * 가이드와 내 아바타는 끝 자세 사이를 이어 움직인다. 판정은 데모 판정(4단계에서 카메라 판정으로 바꾼다).
  */
-export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onBack, onJudge, onEnd, side, battle }: Props) {
+export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onBack, onJudge, onEnd, side, battle, startAt, rivals }: Props) {
   const { top, rawBottom } = useScreenInsets();
   const blocks = timeline.blocks;
-  const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, endBeat, judge: judgeDemo, onJudge, onEnd });
+  const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, endBeat, startAt, judge: judgeDemo, onJudge, onEnd });
   const { idx, fresh, left, hold, judged, grades } = state;
   const lane: LaneBlock[] = useMemo(() => blocks.map((b) => ({ at: b.at, beats: b.beats, move: b.move, name: b.name, difficulty: b.difficulty })), [blocks]);
   const guide = useMemo(() => blocks.map((b) => poseOf(moveByKey[b.move]!)), [blocks]);
@@ -125,7 +129,7 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
       </View>
       {battle ? (
         <View style={{ position: 'absolute', top: top + 88, left: 20, right: 20, flexDirection: 'row', gap: 6 }}>
-          {RIVALS.map(([name, k, dot], n) => (
+          {(rivals ? rivals.map((r) => [r.name, r.me ? 1 : null, r.tone] as const) : RIVALS).map(([name, k, dot], n) => (
             <View key={name} style={{ flex: 1, height: 52, borderRadius: radius.r12, backgroundColor: color.DK, borderWidth: 2, borderColor: n === 0 ? color.ACL : 'transparent', paddingHorizontal: 8, justifyContent: 'center', gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color[dot] }} />
@@ -134,7 +138,7 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
                 </Txt>
               </View>
               <Txt size={18} lh={1} color="WHITE">
-                {(Math.round((sc.score * k) / 10) * 10).toLocaleString('en-US')}
+                {k == null ? '-' : (Math.round((sc.score * k) / 10) * 10).toLocaleString('en-US')}
               </Txt>
             </View>
           ))}

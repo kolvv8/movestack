@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { joinRoom } from '@/api/room';
 import { BottomCTA, SmallButton } from '@/components/Buttons';
 import { CodeCells, CodeKeypad, isRoomCode } from '@/components/CodeInput';
 import { Screen } from '@/components/Screen';
@@ -10,7 +11,10 @@ import { DEMO_ROOM } from '@/config';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
 
-/** 3-0 코드 입력. 영문 대문자와 숫자만 있는 자판. 화면을 나가면 비운다 */
+/**
+ * 3-0 코드 입력. 영문 대문자와 숫자만 있는 자판. 화면을 나가면 비운다.
+ * 들어가기는 그 방에 들어가 로비로 (없는 방, 꽉 찬 방은 알림 띠. 서버에 닿지 못하면 예시 로비)
+ */
 export default function CodeEntry() {
   const nav = useScreen('nci');
   const [code, setCode] = useState('');
@@ -35,7 +39,8 @@ export default function CodeEntry() {
         </View>
         <SmallButton label="들어가기" a11yLabel="들어가기 (최근 들어간 방)" variant="outline" onPress={() => nav.press('blb')} />
       </View>
-      <BottomCTA primary={{ label: '들어가기', disabled: !isRoomCode(code), onPress: () => nav.press('blb') }} secondary={[{ label: 'QR로 열기', onPress: () => nav.press('blb') }]} />
+      <BottomCTA
+        primary={{ label: '들어가기', disabled: !isRoomCode(code), onPress: () => void joinRoom(code).then((ok) => ok && nav.press('blb')) }} secondary={[{ label: 'QR로 열기', onPress: () => nav.press('blb') }]} />
     </Screen>
   );
 }

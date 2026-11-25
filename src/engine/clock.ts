@@ -84,24 +84,30 @@ export class PlayClock {
     return this.anchorBeat + (((now - this.anchorMs) / 1000) * this.rate) / this.beatSec;
   }
 
-  /** 음원을 틀고 재생되기를 기다린다 */
-  start(now: number) {
+  /**
+   * 음원을 틀고 재생되기를 기다린다.
+   * immediate: 기다리지 않고 바로 시계를 돌린다 (배틀: 모두 같은 순간에 시작해야 하므로 음원이 시계를 따라온다).
+   * fromBeat: 이 박부터 시작 (배틀 시작 시각보다 늦게 들어온 기기)
+   */
+  start(now: number, { immediate = false, fromBeat = 0 }: { immediate?: boolean; fromBeat?: number } = {}) {
     this.phase = 'waiting';
     this.waitFrom = now;
-    this.anchorBeat = 0;
+    this.anchorBeat = fromBeat;
     this.anchorMs = now;
-    this.seg = 0;
+    this.seg = this.segIndex(fromBeat);
     this.locked = false;
     const a = this.audio;
-    if (!a) return;
-    try {
-      a.setPlaybackRate(this.rate);
-      const from = this.songSec(0);
-      if (from > 0) void a.seekTo(from);
-      a.play();
-    } catch {
-      this.audio = null;
+    if (a) {
+      try {
+        a.setPlaybackRate(this.rate);
+        const from = this.songSec(fromBeat);
+        if (from > 0) void a.seekTo(from);
+        a.play();
+      } catch {
+        this.audio = null;
+      }
     }
+    if (immediate) this.run(now, fromBeat);
   }
 
   /** 매 프레임 부른다: 기다리기를 끝내고, 토막이 바뀌면 음원을 옮기고, 음원과 어긋남을 고친다 */

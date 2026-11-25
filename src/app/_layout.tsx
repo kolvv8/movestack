@@ -10,7 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { flushRecords } from '@/api/records';
 import { restoreSession } from '@/api/session';
 import { ToastHost } from '@/components/Overlay';
-import { setStackReader } from '@/nav/actions';
+import { setStackReader, stackNames } from '@/nav/actions';
 import { color, font, layout } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,7 +41,7 @@ export default function RootLayout() {
 
   // 화면 이동이 스택에 이미 있는 화면을 알 수 있게 한다 (같은 화면이 쌓이지 않도록)
   useEffect(() => {
-    setStackReader(() => (navRef.isReady() ? (navRef.getRootState()?.routes.map((r) => r.name) ?? []) : []));
+    setStackReader(() => (navRef.isReady() ? stackNames(navRef.getRootState() as Parameters<typeof stackNames>[0]) : []));
   }, [navRef]);
 
   if (!loaded && !error) return null;

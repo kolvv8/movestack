@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { createRoom } from '@/api/room';
 import { BottomCTA } from '@/components/Buttons';
 import { SongBanner } from '@/components/Card';
 import { LevelToggle, Segmented, type Level } from '@/components/Controls';
@@ -16,7 +17,10 @@ const MODES = [
   { title: '스택 배틀', desc: '차례로 무브를 하나씩 쌓고 처음부터 따라 춥니다' },
 ];
 
-/** 3-1 배틀 만들기. 방 만들기를 누르면 로비로, 스택 배틀을 고르면 스택 배틀로 */
+/**
+ * 3-1 배틀 만들기. 방 만들기를 누르면 서버에 방을 만들고 로비로 (서버에 닿지 못하면 예시 로비).
+ * 스택 배틀을 고르면 스택 배틀로. 5-1은 점수 배틀만 실제로 열린다
+ */
 export default function MakeBattle() {
   const nav = useScreen('bmk');
   const [mode, setMode] = useState(0);
@@ -59,7 +63,12 @@ export default function MakeBattle() {
       <Txt size={13} lh={1.5} color="MUT">
         레벨은 방 전체가 같습니다. Lv 4와 Lv 5는 준비 중입니다
       </Txt>
-      <BottomCTA primary={{ label: '방 만들기', onPress: () => nav.press('blb') }} />
+      <BottomCTA
+        primary={{
+          label: '방 만들기',
+          onPress: () => void createRoom({ songId: 'a', level: Math.min(3, level), maxPlayers: size + 2 }).then(() => nav.press('blb')),
+        }}
+      />
     </Screen>
   );
 }
