@@ -102,6 +102,37 @@ export function judgeDemo(b: Pick<PlayBlock, 'grade'>, rate = 1): Grade {
   return g;
 }
 
+const WORSE: Record<Grade, Grade> = { a: 'b', b: 'c', c: 'd', d: 'd', u: 'u' };
+
+/** 글자 seed로 0 이상 1 미만 수를 차례로 내는 함수 (FNV-1a 해시 + mulberry32) */
+function seeded(seed: string): () => number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193);
+  let s = h >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * 배틀의 데모 판정을 사람마다 조금 다르게. 같은 데모 판정이면 모두 같은 점수로 비기므로,
+ * 무브마다 25%는 한 단계 낫게, 10%는 한 단계 못하게 바꾼다 (판정 불가는 그대로). 예시 곡 A Lv 2에서 대개 4,000에서 5,200점
+ * seed(사람과 판)가 같으면 결과도 같다. 4단계에서 카메라 판정이 들어오면 쓰지 않는다
+ */
+export function varyDemo(tl: Timeline, seed: string): Timeline {
+  const rnd = seeded(seed);
+  const blocks = tl.blocks.map((b) => {
+    const x = rnd();
+    const grade = x < 0.25 ? BETTER[b.grade] : x < 0.35 ? WORSE[b.grade] : b.grade;
+    return grade === b.grade ? b : { ...b, grade };
+  });
+  return { ...tl, blocks };
+}
+
 /** 지금 박이 든 무브 번호 */
 export function blockAt(blocks: readonly { at: number }[], beat: number): number {
   let i = 0;

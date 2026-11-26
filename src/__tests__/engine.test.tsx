@@ -14,7 +14,7 @@ import { SONGS, songBlocks, withoutPower } from '@/data/songs';
 import { PlayClock, WAIT_MS, type AudioLike } from '@/engine/clock';
 import { gen } from '@shared/gen';
 import { summarize } from '@/engine/result';
-import { hardToRead, judgeDemo, practiceTimeline, songTimeline } from '@/engine/timeline';
+import { hardToRead, judgeDemo, practiceTimeline, songTimeline, varyDemo } from '@/engine/timeline';
 import { badTransitions, checkTransition, levelRuleProblems } from '@shared/transitions';
 import { livePose } from '@/figures/dance';
 import { Dancer } from '@/figures/Dancer';
@@ -216,6 +216,23 @@ describe('타임라인과 데모 판정', () => {
   it('느리게 연습하면 데모 판정이 나아진다: 85%는 한 단계, 70%는 두 단계', () => {
     expect([1, 0.85, 0.7].map((r) => judgeDemo({ grade: 'd' }, r))).toEqual(['d', 'c', 'b']);
     expect(judgeDemo({ grade: 'u' }, 0.7)).toBe('u');
+  });
+
+  it('배틀 데모 판정은 사람과 판마다 조금 다르다. 같은 사람, 같은 판이면 같다', () => {
+    const base = songTimeline(a2);
+    const score = (seed: string) => summarize({ songId: 'a', level: 2, blocks: varyDemo(base, seed).blocks }).r.score;
+    expect(score('me:1000')).toBe(score('me:1000'));
+    const scores = Array.from({ length: 40 }, (_, i) => score(`user-${i}:1000`));
+    // 모두 같은 점수로 비기지 않는다
+    expect(new Set(scores).size).toBeGreaterThan(20);
+    // 데모 판정(4,700)에서 크게 벗어나지 않는다
+    expect(Math.min(...scores)).toBeGreaterThan(3800);
+    expect(Math.max(...scores)).toBeLessThan(5600);
+    // 무브 차트는 그대로, 판정 불가는 그대로
+    const u = songTimeline(a2, { unjudged: true });
+    const v = varyDemo(u, 'me:1');
+    expect(v.blocks.map((b) => b.move)).toEqual(u.blocks.map((b) => b.move));
+    expect(v.blocks.filter((b) => b.grade === 'u').map((b) => b.move)).toEqual(['tback']);
   });
 
   it('파워 무브 빼고 추기: 파워 무브 자리에 어려움 무브, 연결은 무리 없음', () => {

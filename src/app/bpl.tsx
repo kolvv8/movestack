@@ -11,7 +11,7 @@ import { DEMO_ROOM } from '@/config';
 import { songBlocks, songById, type SongId } from '@/data/songs';
 import { summarize } from '@/engine/result';
 import type { Grade } from '@shared/score';
-import { songTimeline } from '@/engine/timeline';
+import { songTimeline, varyDemo } from '@/engine/timeline';
 import { finishPlay } from '@/nav/actions';
 import { useScreen } from '@/nav/useScreen';
 import { app } from '@/state/app';
@@ -41,7 +41,8 @@ export default function BattlePlay() {
       live,
       song: songById(songId),
       level,
-      timeline: songTimeline(songBlocks(songId, level)),
+      // 실제 방에서는 사람마다 데모 판정을 조금 다르게 (모두 같은 점수로 비기지 않게)
+      timeline: live ? varyDemo(songTimeline(songBlocks(songId, level)), `${meId}:${room.startAt}`) : songTimeline(songBlocks(songId, level)),
       startAt: live ? room.startAt : null,
       rivals,
       endBeat: app().quick ? 16 : undefined,
