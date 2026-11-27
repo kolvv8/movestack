@@ -1,0 +1,19 @@
+{
+  // 앱과 서버가 같이 쓰는 코드. 서버 테스트(vitest)가 이 폴더 파일을 읽을 때 루트 tsconfig(expo 설정)까지
+  // 올라가지 않게 따로 둔다. 서버 CI는 루트 패키지(expo)를 설치하지 않는다
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["."]
+}
