@@ -40,7 +40,7 @@ services:
     runtime: node
     plan: starter
     region: singapore
-    buildCommand: cd server && npm ci && npm run build
+    buildCommand: cd server && npm ci --include=dev && npm run build
     # DB 변경을 배포 직전에 적용한다. 실패하면 배포하지 않는다
     preDeployCommand: node server/dist/migrate.js
     startCommand: node server/dist/index.js
@@ -70,7 +70,7 @@ services:
     name: movestack-jobs
     runtime: node
     region: singapore
-    buildCommand: cd server && npm ci && npm run build
+    buildCommand: cd server && npm ci --include=dev && npm run build
     startCommand: node server/dist/workflows.js
     autoDeployTrigger: checksPass
     buildFilter:
@@ -93,7 +93,7 @@ services:
     plan: starter
     region: singapore
     schedule: '*/10 * * * *'
-    buildCommand: cd server && npm ci && npm run build
+    buildCommand: cd server && npm ci --include=dev && npm run build
     startCommand: node server/dist/cron.js
     autoDeployTrigger: checksPass
     buildFilter:
