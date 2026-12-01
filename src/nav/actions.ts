@@ -174,6 +174,22 @@ export function back(k: ScreenKey): boolean {
 }
 
 /**
+ * 배틀에서 나가기 (배틀 결과의 뒤로). 판이 끝났으니 로비에 멈추지 않고 배틀을 시작한 화면(로비 앞)으로 돌아간다.
+ * 로비가 스택에 없으면(링크로 바로 연 결과 화면) 보통 뒤로와 같다
+ */
+export function exitBattle(k: ScreenKey) {
+  const stack = readStack();
+  const lobby = Math.max(stack.lastIndexOf('blb'), stack.lastIndexOf('blbg'));
+  const before = lobby > 0 ? stack[lobby - 1] : undefined;
+  if (before && isScreenKey(before)) {
+    leaving(k);
+    router.dismissTo(href(before));
+    return;
+  }
+  back(k);
+}
+
+/**
  * 버튼 하나를 누른다. 처리했으면 true, 화면 안 상태라 화면이 처리해야 하면 false.
  */
 export function press(to: string, opts: { back?: boolean } = {}): boolean {

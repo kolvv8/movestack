@@ -7,7 +7,7 @@ import type { ReactElement } from 'react';
 
 import { useToast } from '@/components/Overlay';
 import { screens, type ScreenButton } from '@/data/design';
-import { back, BACK_LABEL, finishPlay, go, resolve, setStackReader, stackNames, tabTarget } from '@/nav/actions';
+import { back, BACK_LABEL, exitBattle, finishPlay, go, resolve, setStackReader, stackNames, tabTarget } from '@/nav/actions';
 import { HANDLED_BY_SCREEN, NOT_READY, SHARE_ACTIONS } from '@/nav/system';
 import { useApp } from '@/state/app';
 
@@ -170,6 +170,17 @@ describe('뒤로는 들어온 화면으로', () => {
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
     setStackReader(() => ['home']);
     expect(back('home')).toBe(false);
+  });
+
+  it('배틀 결과에서 뒤로는 로비에 멈추지 않고 배틀을 시작한 화면으로', () => {
+    setStackReader(() => ['home', 'bmk', 'blb', 'brs']);
+    exitBattle('brs');
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith('/bmk');
+    useApp.getState().set({ invited: true });
+    setStackReader(() => ['ninv', 'blbg', 'brg']);
+    exitBattle('brg');
+    expect(mockRouter.dismissTo).toHaveBeenLastCalledWith('/ninv');
+    expect(useApp.getState().invited).toBe(false);
   });
 
   it('실패 화면에서 뒤로 나가면 실패 상황이 풀린다', () => {

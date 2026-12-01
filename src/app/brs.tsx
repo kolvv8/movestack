@@ -10,6 +10,7 @@ import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { resultView } from '@/components/liveRoom';
 import { DEMO_ROOM } from '@/config';
+import { exitBattle } from '@/nav/actions';
 import { useScreen } from '@/nav/useScreen';
 import { color } from '@/theme/tokens';
 
@@ -23,9 +24,10 @@ export default function BattleResult() {
   const ranked = live ? live.ranked : BATTLE;
   const winner = live ? live.winner : BATTLE[0]!;
   const tip = live ? live.tip : '점프 턴과 셔플 스텝에서 점수 차이가 났습니다';
+  // 판이 끝났으니 뒤로는 방에서 나가 배틀을 시작한 화면으로 (로비에 멈추지 않는다)
   const back = () => {
     void leaveRoom();
-    nav.back();
+    exitBattle('brs');
   };
   // 한 판 더: 방장은 방을 로비로 되돌리고, 다른 사람은 로비에서 기다린다
   const again = () => {
