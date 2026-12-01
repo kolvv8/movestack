@@ -16,8 +16,8 @@ export default function EmailLogin() {
   return (
     <Screen gap={12} overlay={<LoginSheet visible={sheet} onClose={() => setSheet(false)} onStart={() => nav.press('mfr')} />}>
       <TopBar title="이메일로 로그인" onBack={nav.back} />
-      <TextField label="이메일" placeholder="name@example.com" keyboardType="email-address" autoComplete="email" />
-      <TextField label="비밀번호" placeholder="8자 이상" password autoComplete="password" />
+      <TextField label="이메일" placeholder="name@example.com" keyboardType="email-address" autoComplete="off" />
+      <TextField label="비밀번호" placeholder="8자 이상" password autoComplete="off" />
       <Row justify="space-between">
         <Radio label="로그인 상태 유지" value={keep} onChange={setKeep} />
         <TextButton label="비밀번호 찾기" tone="ACC" size={14} onPress={() => setSheet(true)} />

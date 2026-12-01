@@ -29,8 +29,8 @@ export default function SignUp() {
   return (
     <Screen overlay={<LoginSheet visible={sheet} onClose={() => setSheet(false)} onStart={() => nav.press('mfr')} />}>
       <TopBar title="회원가입" onBack={nav.back} />
-      <TextField label="이메일" placeholder="name@example.com" keyboardType="email-address" />
-      <TextField label="비밀번호" placeholder="영문과 숫자를 섞어 8자 이상" password />
+      <TextField label="이메일" placeholder="name@example.com" keyboardType="email-address" autoComplete="off" />
+      <TextField label="비밀번호" placeholder="영문과 숫자를 섞어 8자 이상" password autoComplete="off" />
       <TextField label="아이디" placeholder="영문과 숫자" action={{ label: '확인', onPress: () => nav.press('t14') }} />
       <Card padding={0} style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
         <View style={{ minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

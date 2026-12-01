@@ -12,6 +12,7 @@ import { restoreSession } from '@/api/session';
 import { ToastHost } from '@/components/Overlay';
 import { setStackReader, stackNames } from '@/nav/actions';
 import { color, font, layout } from '@/theme/tokens';
+import { installWebInputStyles } from '@/theme/webInputs';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -32,6 +33,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
+
+  // 웹: Chrome 자동완성이 입력칸 글꼴을 바꾸지 않게 한다
+  useEffect(() => installWebInputStyles(), []);
 
   // 저장된 게스트가 있으면 이어 쓴다 (서버에 닿지 못해도 앱은 예시 데이터로 돈다)
   // 올리지 못한 기록이 있으면 다시 보낸다
