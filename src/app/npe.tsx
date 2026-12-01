@@ -30,7 +30,7 @@ function Value({ text }: { text: string }) {
 /** 8-9 프로필 편집. 이름, 아이디, 소개, 대표 무브를 바꾼다 */
 export default function EditProfile() {
   const nav = useScreen('npe');
-  const soon = () => toast('준비 중입니다');
+  const soon = () => toast('프로필 편집은 준비 중입니다');
   return (
     <Screen>
       <TopBar title="프로필 편집" onBack={nav.back} />

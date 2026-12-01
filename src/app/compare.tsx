@@ -9,6 +9,7 @@ import { VideoPlaceholder } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { levelBlocks, moveByKey, type DemoGrade, type LevelKey } from '@/data/design';
+import { nextMoveIn } from '@/data/songs';
 import { cue } from '@/engine/cue';
 import { GRADE_NAME } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
@@ -104,7 +105,7 @@ export default function MoveCompare() {
       <BottomCTA
         primary={{ label: '이 무브 느리게 연습', onPress: () => (useApp.getState().set({ focusMove: m.key, focusSection: block?.section ?? null }), nav.press('prac')) }}
         secondary={[
-          { label: '다음 무브', onPress: () => nav.press('t9') },
+          { label: '다음 무브', onPress: () => useApp.getState().set({ focusMove: nextMoveIn(useApp.getState().songId, level, m.key) }) },
           { label: '무브 배우기', onPress: () => nav.press('learn') },
         ]}
       />

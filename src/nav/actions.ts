@@ -14,6 +14,7 @@ import { screenByKey, screens } from '@/data/design';
 import { app } from '@/state/app';
 
 import { isScreenKey, type ScreenKey } from './screenKeys';
+import { systemAction } from './system';
 
 export const BACK_LABEL = '< (뒤로)';
 
@@ -105,13 +106,17 @@ type Mode = 'push' | 'replace' | 'back';
  * 화면으로 간다. 스택에 이미 있는 화면이면 그 화면까지 돌아가고(프로토타입처럼 같은 화면이 쌓이지 않게),
  * 없으면 push 또는 replace. back은 정해진 뒤로 대상으로 가며 없으면 지금 화면을 바꾼다.
  */
+/** 화면을 떠날 때 정리: 실패 화면을 벗어나면 정상으로, 게스트 결과를 벗어나면 초대 상태를 끈다 */
+function leaving(current: string | undefined) {
+  const s = app();
+  if (current === 'nfb' || current === 'nrf' || current === 'nru') s.set({ failure: 'none' });
+  if (current === 'brg') s.set({ invited: false });
+}
+
 export function go(key: ScreenKey, mode: Mode = 'push', params?: Record<string, string>) {
   const s = app();
   const stack = readStack();
-  const current = stack[stack.length - 1];
-  // 실패 화면을 벗어나면 정상으로 돌아간다
-  if (current === 'nfb' || current === 'nrf' || current === 'nru') s.set({ failure: 'none' });
-  if (current === 'brg') s.set({ invited: false });
+  leaving(stack[stack.length - 1]);
   // 1대1 모드는 홈, 챌린지, 곡 고르기로 가면 끝난다
   if (s.duel && (key === 'home' || key === 'nch' || key === 'sch' || key === 'song')) s.set({ duel: false });
 
@@ -148,13 +153,23 @@ export function backTarget(k: ScreenKey): string | null {
   return screenByKey[k]?.buttons.find((b) => b.label === BACK_LABEL)?.to ?? null;
 }
 
-/** 뒤로. 대상이 화면 안 상태(시트 닫기)면 false를 돌려 화면이 처리하게 한다 */
+/**
+ * 뒤로. 들어온 화면이 있으면 그 화면으로 돌아간다 (< 버튼과 Android 뒤로 키 모두).
+ * 링크로 바로 들어와 이전 화면이 없을 때만 screens.json에 적힌 뒤로 대상으로 바꾼다.
+ * 대상이 화면 안 상태(시트 닫기)면 false를 돌려 화면이 처리하게 한다
+ */
 export function back(k: ScreenKey): boolean {
   const to = backTarget(k);
-  if (!to || isLocalAction(to)) return false;
-  const key = resolve(to);
+  if (to && isLocalAction(to)) return false;
+  const stack = readStack();
+  if (stack.length > 1 && stack[stack.length - 1] === k) {
+    leaving(k);
+    router.back();
+    return true;
+  }
+  const key = to ? resolve(to) : null;
   if (!key) return false;
-  go(key, 'back');
+  go(key, 'replace');
   return true;
 }
 
@@ -176,6 +191,7 @@ export function press(to: string, opts: { back?: boolean } = {}): boolean {
     return true;
   }
   if (to === 'cre') return toggleRole(), true;
+  if (systemAction(to)) return true;
   const message = TOASTS[to];
   if (message) return toast(message), true;
   const key = resolve(to);

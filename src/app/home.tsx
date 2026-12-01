@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppTabBar } from '@/components/AppTabBar';
 import { Badge, Link, Row } from '@/components/Bits';
@@ -56,11 +56,27 @@ export default function Home() {
         <SmallButton label="받기" onPress={() => nav.press('nrc')} />
       </View>
 
-      <Row>
-        <MidButton fill label="내 곡 넣기" onPress={() => nav.press('import')} />
-        <MidButton label="방 만들기" onPress={() => nav.press('bmk')} />
-        <MidButton label="코드 입력" onPress={() => nav.press('nci')} />
-      </Row>
+      {/* 배틀은 홈에서 바로 찾을 수 있게 제목과 설명을 붙인다 (방 만들기, 코드 입력) */}
+      <View style={{ gap: 8, paddingTop: 4 }}>
+        <Txt size={22}>배틀</Txt>
+        <Txt size={13} lh={1.4} color="MUT">
+          친구와 같은 곡을 동시에 추고 점수를 겨룹니다
+        </Txt>
+        <Row>
+          <MidButton fill label="방 만들기" onPress={() => nav.press('bmk')} />
+          <MidButton label="코드 입력" onPress={() => nav.press('nci')} />
+        </Row>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => nav.press('import')}
+        style={({ pressed }) => ({ height: 52, borderRadius: radius.r16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.INK, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', opacity: pressed ? 0.7 : 1 })}
+      >
+        <Txt size={16}>내 곡 넣기</Txt>
+        <Txt size={24} color="ACC">
+          +
+        </Txt>
+      </Pressable>
 
       <Txt size={22} style={{ paddingTop: 4 }}>
         피드

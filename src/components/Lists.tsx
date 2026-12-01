@@ -32,8 +32,9 @@ export function ChecklistRow({ label, checked, onPress, first, borderless, mark 
   const d = large ? 26 : 24;
   return (
     <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      // 누를 수 없는 줄(안내 목록)은 체크 상자로 알리지 않는다
+      accessibilityRole={onPress ? 'checkbox' : 'text'}
+      accessibilityState={onPress ? { checked } : undefined}
       disabled={!onPress}
       onPress={onPress}
       style={{ minHeight: large ? 52 : borderless ? 44 : 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first || borderless ? 0 : 1, borderTopColor: color.LINE }}

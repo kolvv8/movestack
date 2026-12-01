@@ -56,7 +56,7 @@ export default function Settings() {
     // 전체 랭킹에 이름 보이기는 서버의 전체 랭킹 참여와 맞춘다 (연결이 없으면 다음에)
     if (k === 'rankName') void updateMe({ rankOptIn: v });
   };
-  const soon = () => toast('준비 중입니다');
+  const soon = (what: string) => () => toast(`${what} 준비 중입니다`);
   return (
     <Screen>
       <TopBar title="설정" onBack={nav.back} />
@@ -72,10 +72,10 @@ export default function Settings() {
       </Card>
       <Head>공개와 안전</Head>
       <ListCard>
-        <ListRow first label="클립 기본 공개 범위" right={<Go text="나만 보기" />} onPress={soon} />
+        <ListRow first label="클립 기본 공개 범위" right={<Go text="나만 보기" />} onPress={soon('공개 범위 바꾸기는')} />
         <ListRow label="얼굴 가리기" right={<Toggle value={t.face} onChange={flip('face')} label="얼굴 가리기" />} />
         <ListRow label="전체 랭킹에 이름 보이기" right={<Toggle value={t.rankName} onChange={flip('rankName')} label="전체 랭킹에 이름 보이기" />} />
-        <ListRow label="차단한 사람" right={<Go text="2명" />} onPress={soon} />
+        <ListRow label="차단한 사람" right={<Go text="2명" />} onPress={soon('차단 관리는')} />
       </ListCard>
       <Head>알림</Head>
       <ListCard>
@@ -114,8 +114,8 @@ export default function Settings() {
       </ListCard>
       <Head>지원</Head>
       <ListCard>
-        {['공지사항', '도움말', '문의하기'].map((l, i) => (
-          <ListRow key={l} first={i === 0} label={l} right={<Go />} onPress={soon} />
+        {(['공지사항은', '도움말은', '문의하기는'] as const).map((l, i) => (
+          <ListRow key={l} first={i === 0} label={l.slice(0, -1)} right={<Go />} onPress={soon(l)} />
         ))}
         {/* 약관과 개인정보 처리방침은 웹 사이트의 페이지를 연다 (web/public) */}
         <ListRow label="이용약관" right={<Go />} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/terms.html`)} />

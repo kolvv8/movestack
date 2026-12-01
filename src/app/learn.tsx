@@ -9,7 +9,7 @@ import { VideoPlaceholder } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { moveByKey } from '@/data/design';
-import { whereMove } from '@/data/songs';
+import { nextMoveIn, whereMove } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { IDLE, mix, poseOf, SPECIAL_POSES } from '@/figures/pose';
 import { useScreen } from '@/nav/useScreen';
@@ -93,7 +93,7 @@ export default function LearnMove() {
         primary={{ label: '카메라로 따라 해 보기', onPress: () => nav.press('prac') }}
         secondary={[
           { label: '차트로 돌아가기', onPress: () => nav.press('chart') },
-          { label: '다음 무브', onPress: () => nav.press('t9') },
+          { label: '다음 무브', onPress: () => useApp.getState().set({ focusMove: nextMoveIn(useApp.getState().songId, useApp.getState().level, m.key) }) },
         ]}
       />
     </Screen>

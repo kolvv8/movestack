@@ -7,7 +7,8 @@ import type { ReactElement } from 'react';
 
 import { useToast } from '@/components/Overlay';
 import { screens, type ScreenButton } from '@/data/design';
-import { BACK_LABEL, finishPlay, go, resolve, setStackReader, stackNames, tabTarget } from '@/nav/actions';
+import { back, BACK_LABEL, finishPlay, go, resolve, setStackReader, stackNames, tabTarget } from '@/nav/actions';
+import { HANDLED_BY_SCREEN, NOT_READY, SHARE_ACTIONS } from '@/nav/system';
 import { useApp } from '@/state/app';
 
 import { VARIANTS } from './variants';
@@ -16,7 +17,7 @@ import { VARIANTS } from './variants';
 jest.mock('expo-router', () => {
   const React = require('react');
   return {
-    router: { push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() },
+    router: { push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn(), back: jest.fn() },
     useFocusEffect: (cb: () => void | (() => void)) => React.useEffect(cb, [cb]),
     usePathname: () => '/',
     useLocalSearchParams: () => ({}),
@@ -24,20 +25,22 @@ jest.mock('expo-router', () => {
   };
 });
 
-const mockRouter = jest.requireMock('expo-router').router as { push: jest.Mock; replace: jest.Mock; dismissTo: jest.Mock };
+const mockRouter = jest.requireMock('expo-router').router as { push: jest.Mock; replace: jest.Mock; dismissTo: jest.Mock; back: jest.Mock };
 const SCREEN_KEYS = new Set(screens.map((s) => s.key));
 const LOCAL = /^(lgN|lgX|sheet|sheetX|keypad|rkC|rk\d+|rc\d+|st\d|cs\d|mt\d)$/;
 
-/** 팬, 기록 있음 상태에서 버튼이 가야 할 곳 */
+/** 팬, 기록 있음 상태에서 버튼이 가야 할 곳. 뒤로는 들어온 화면이 없을 때(링크로 바로 연 화면) screens.json의 대상으로 바꾼다 */
 function expected(b: ScreenButton): { kind: 'push' | 'back' | 'replace'; path: string; params?: object } | { kind: 'toast'; text: string } | { kind: 'local' } {
   if (LOCAL.test(b.to)) return { kind: 'local' };
-  if (/^t\d+$/.test(b.to)) return { kind: 'toast', text: b.toName.replace(/^알림 띠: /, '') };
+  // 시스템 기능: 공유와 화면이 직접 하는 일(레벨 거르기, 다음 무브, 비밀번호 보기)은 버튼이 있는지만, 준비 중인 기능은 안내 문구를 본다
+  if (SHARE_ACTIONS.has(b.to) || (HANDLED_BY_SCREEN.has(b.to) && b.to !== 't4')) return { kind: 'local' };
+  if (/^t\d+$/.test(b.to)) return { kind: 'toast', text: NOT_READY[b.to] ?? b.toName.replace(/^알림 띠: /, '') };
   const roleMap: Record<string, string> = { home: 'home', my: 'mfm', upl: 'nfc', pub: 'nfr', start: 'play', startB: 'bpl', accept: 'chart', fixStart: 'play' };
   if (b.to === 'cre') return { kind: 'replace', path: '/nch' };
   if (b.to === 'mchA' || b.to === 'mchB') return { kind: 'push', path: '/mch', params: { tab: b.to === 'mchA' ? '0' : '1' } };
   const key = roleMap[b.to] ?? b.to;
   if (!SCREEN_KEYS.has(key)) throw new Error(`알 수 없는 이동: ${b.to}`);
-  return { kind: b.label === BACK_LABEL ? 'back' : 'push', path: `/${key}` };
+  return { kind: b.label === BACK_LABEL ? 'replace' : 'push', path: `/${key}` };
 }
 
 function findButton(label: string, nth: number) {
@@ -51,6 +54,7 @@ beforeEach(() => {
   mockRouter.push.mockClear();
   mockRouter.replace.mockClear();
   mockRouter.dismissTo.mockClear();
+  mockRouter.back.mockClear();
   useApp.getState().reset();
   useApp.getState().set({ hasRecord: true });
   useToast.getState().hide();
@@ -142,6 +146,37 @@ describe('화면 스택 읽기', () => {
     expect(stackNames({ routes: [{ name: '__root', state: { routes: [{ name: 'spl' }] } }] })).toEqual(['spl']);
     expect(stackNames({ routes: [{ name: 'home' }, { name: 'song' }] })).toEqual(['home', 'song']);
     expect(stackNames(undefined)).toEqual([]);
+  });
+});
+
+describe('뒤로는 들어온 화면으로', () => {
+  it('홈에서 방 만들기로 들어왔으면 뒤로는 홈 (screens.json의 챌린지가 아니라)', () => {
+    setStackReader(() => ['home', 'bmk']);
+    expect(back('bmk')).toBe(true);
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+  });
+
+  it('링크로 바로 열어 이전 화면이 없으면 screens.json의 뒤로 대상으로 바꾼다', () => {
+    setStackReader(() => ['bmk']);
+    expect(back('bmk')).toBe(true);
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    expect(mockRouter.replace).toHaveBeenCalledWith('/sch');
+  });
+
+  it('하단바 화면처럼 < 버튼이 없는 화면도 들어온 화면이 있으면 돌아간다 (Android 뒤로 키)', () => {
+    setStackReader(() => ['home', 'sch']);
+    expect(back('sch')).toBe(true);
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    setStackReader(() => ['home']);
+    expect(back('home')).toBe(false);
+  });
+
+  it('실패 화면에서 뒤로 나가면 실패 상황이 풀린다', () => {
+    useApp.getState().set({ failure: 'body' });
+    setStackReader(() => ['safe', 'nfb']);
+    back('nfb');
+    expect(useApp.getState().failure).toBe('none');
   });
 });
 

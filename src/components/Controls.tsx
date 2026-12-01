@@ -1,8 +1,10 @@
 import { Pressable, View } from 'react-native';
 
 import { Check } from '@/components/Icons';
+import { toast } from '@/components/Overlay';
 import { Txt } from '@/components/Txt';
 import { tr } from '@/i18n';
+import { levelNotReady } from '@/nav/system';
 import { color, radius, shadow } from '@/theme/tokens';
 
 /** 분할 버튼: 높이 44~48, 안쪽 4, 모서리 14, SEG 바탕. 선택한 칸은 CARD 바탕과 작은 그림자 */
@@ -70,7 +72,8 @@ export function LevelToggle({
   variant?: 'buttons' | 'segment';
   locked?: readonly Level[];
 }) {
-  const press = (lv: Level) => (locked.includes(lv) ? onLockedPress?.(lv) : onChange(lv));
+  // 준비 중인 레벨은 그 화면이 따로 정한 일이 없으면 준비 중이라고 알린다
+  const press = (lv: Level) => (locked.includes(lv) ? (onLockedPress ? onLockedPress(lv) : toast(levelNotReady(lv))) : onChange(lv));
   if (variant === 'segment') {
     return <Segmented options={LEVELS.map((l) => `Lv ${l}`)} value={(value[0] ?? 1) - 1} onChange={(i) => press(LEVELS[i] ?? 1)} disabled={locked.map((l) => l - 1)} />;
   }

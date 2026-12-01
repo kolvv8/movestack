@@ -86,7 +86,6 @@ export default function SongPick() {
   const shown = SONGS.filter((s) => s.bpm >= bpm[0] && s.bpm <= bpm[1]).sort((a, b) => a.bpm - b.bpm);
   const toggle = (lv: Level) => {
     setLevels((v) => (v.includes(lv) ? v.filter((x) => x !== lv) : [...v, lv]));
-    nav.press('t8');
   };
   return (
     <Screen>
