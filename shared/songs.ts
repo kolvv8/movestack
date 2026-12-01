@@ -118,3 +118,10 @@ export function whereMove(key: string): { lv: number; section: string } | null {
 }
 
 export const moveName = (key: string) => moveByKey[key]?.name ?? key;
+
+/** 곡 차트에서 이 무브 다음에 처음 나오는 다른 무브 (끝이면 처음으로). 무브 배우기와 무브 비교의 다음 무브 */
+export function nextMoveIn(id: SongId, lv: number, key: string): string {
+  const order = [...new Set(songBlocks(id, lv).map((b) => b.move))];
+  const i = order.indexOf(key);
+  return order[(i + 1) % order.length] ?? key;
+}
