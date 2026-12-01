@@ -4,13 +4,14 @@ import { Badge } from '@/components/Bits';
 import { BottomCTA, SmallButton } from '@/components/Buttons';
 import { DifficultyFill } from '@/components/Move';
 import { toast } from '@/components/Overlay';
-import { NOT_READY } from '@/nav/system';
+import { NO_VIDEO, NOT_READY } from '@/nav/system';
 import { Avatar } from '@/components/People';
 import { Screen } from '@/components/Screen';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { moveByKey } from '@/data/design';
+import { tr } from '@/i18n';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { useScreen } from '@/nav/useScreen';
 import { color, difficultyColor, radius } from '@/theme/tokens';
@@ -39,9 +40,9 @@ export default function ClipView() {
         <View style={{ position: 'absolute', right: 12, top: 24 }}>
           <Badge label="Tushar 픽" />
         </View>
-        <View accessibilityRole="button" accessibilityLabel="재생" style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('재생')} onPress={() => toast(NO_VIDEO)} style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 0, height: 0, borderLeftWidth: 18, borderTopWidth: 11, borderBottomWidth: 11, borderLeftColor: color.INK, borderTopColor: 'transparent', borderBottomColor: 'transparent', marginLeft: 5 }} />
-        </View>
+        </Pressable>
         <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Avatar letter="하" tone="AV2" size={40} />
           <View style={{ flex: 1, gap: 1 }}>

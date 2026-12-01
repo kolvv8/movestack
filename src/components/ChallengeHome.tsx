@@ -10,6 +10,7 @@ import { Txt } from '@/components/Txt';
 import type { ScreenKey } from '@/nav/screenKeys';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
+import { touchArea } from '@/components/touch';
 
 type Ch = { title: string; who: string; line: string; mine: boolean };
 
@@ -25,7 +26,7 @@ const OPEN: Ch[] = [
 function ChallengeTile({ c, onOpen, onAction }: { c: Ch; onOpen: () => void; onAction: () => void }) {
   return (
     <View style={{ flex: 1, minWidth: 0, borderRadius: radius.r22, backgroundColor: color.CARD, borderWidth: c.mine ? 2 : 1, borderColor: color[c.mine ? 'ACC' : 'LINE'], padding: c.mine ? 13 : 14, gap: 6, boxShadow: shadow.card }}>
-      <Pressable accessibilityRole="button" onPress={onOpen}>
+      <Pressable accessibilityRole="button" onPress={onOpen} style={touchArea(11, 0)}>
         <Txt size={18} lh={1.2} numberOfLines={2}>
           {c.title}
         </Txt>

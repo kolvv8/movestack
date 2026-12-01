@@ -113,10 +113,27 @@ function leaving(current: string | undefined) {
   if (current === 'brg') s.set({ invited: false });
 }
 
+/**
+ * 뒤로 돌아오면 안 되는 화면은 다음 화면으로 갈 때 기록에서 뺀다 (push 대신 replace).
+ * - 처음 들어가는 길(소개 → 로그인 → 첫 실행 → 첫 판): 첫 판을 마치고 뒤로를 눌러도 첫 실행으로 돌아가지 않게
+ * - 시작 전 확인과 자리 잡기 실패 → 플레이: 곡을 마친 뒤 결과에서 뒤로가 시작 전 확인으로 가지 않게 (무브 차트로)
+ */
+export const PASS_THROUGH: Partial<Record<ScreenKey, readonly ScreenKey[]>> = {
+  nob: ['nlg'],
+  nlg: ['mfr'],
+  nle: ['mfr'],
+  nsu: ['mfr'],
+  mfr: ['play'],
+  safe: ['play'],
+  nfb: ['play'],
+};
+
 export function go(key: ScreenKey, mode: Mode = 'push', params?: Record<string, string>) {
   const s = app();
   const stack = readStack();
-  leaving(stack[stack.length - 1]);
+  const current = stack[stack.length - 1];
+  leaving(current);
+  if (mode === 'push' && current && PASS_THROUGH[current as ScreenKey]?.includes(key)) mode = 'replace';
   // 1대1 모드는 홈, 챌린지, 곡 고르기로 가면 끝난다
   if (s.duel && (key === 'home' || key === 'nch' || key === 'sch' || key === 'song')) s.set({ duel: false });
 

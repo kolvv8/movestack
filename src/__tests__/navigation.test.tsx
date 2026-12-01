@@ -30,7 +30,10 @@ const SCREEN_KEYS = new Set(screens.map((s) => s.key));
 const LOCAL = /^(lgN|lgX|sheet|sheetX|keypad|rkC|rk\d+|rc\d+|st\d|cs\d|mt\d)$/;
 
 /** 팬, 기록 있음 상태에서 버튼이 가야 할 곳. 뒤로는 들어온 화면이 없을 때(링크로 바로 연 화면) screens.json의 대상으로 바꾼다 */
-function expected(b: ScreenButton): { kind: 'push' | 'back' | 'replace'; path: string; params?: object } | { kind: 'toast'; text: string } | { kind: 'local' } {
+/** 뒤로 돌아오면 안 되는 화면에서 다음 화면으로 갈 때는 기록에서 뺀다 (처음 들어가는 길, 시작 전 확인 → 플레이) */
+const PASS: Record<string, string[]> = { nob: ['nlg'], nlg: ['mfr'], nle: ['mfr'], nsu: ['mfr'], mfr: ['play'], safe: ['play'], nfb: ['play'] };
+
+function expected(b: ScreenButton, from = ''): { kind: 'push' | 'back' | 'replace'; path: string; params?: object } | { kind: 'toast'; text: string } | { kind: 'local' } {
   if (LOCAL.test(b.to)) return { kind: 'local' };
   // 시스템 기능: 공유와 화면이 직접 하는 일(레벨 거르기, 다음 무브, 비밀번호 보기)은 버튼이 있는지만, 준비 중인 기능은 안내 문구를 본다
   if (SHARE_ACTIONS.has(b.to) || (HANDLED_BY_SCREEN.has(b.to) && b.to !== 't4')) return { kind: 'local' };
@@ -40,7 +43,8 @@ function expected(b: ScreenButton): { kind: 'push' | 'back' | 'replace'; path: s
   if (b.to === 'mchA' || b.to === 'mchB') return { kind: 'push', path: '/mch', params: { tab: b.to === 'mchA' ? '0' : '1' } };
   const key = roleMap[b.to] ?? b.to;
   if (!SCREEN_KEYS.has(key)) throw new Error(`알 수 없는 이동: ${b.to}`);
-  return { kind: b.label === BACK_LABEL ? 'replace' : 'push', path: `/${key}` };
+  if (b.label === BACK_LABEL || PASS[from]?.includes(key)) return { kind: 'replace', path: `/${key}` };
+  return { kind: 'push', path: `/${key}` };
 }
 
 function findButton(label: string, nth: number) {
@@ -105,8 +109,10 @@ describe.each(screens.map((s) => [s.key, s.name, s] as const))('%s %s', (key, _n
   }
 
   it.each(cases)('"%s" → %s', async (label, _to, nth, b) => {
+    // 링크로 바로 이 화면을 연 상태 (스택에 이 화면 하나)
+    setStackReader(() => [key]);
     const first = await load();
-    const exp = expected(b);
+    const exp = expected(b, key);
     if (exp.kind === 'local' && (label === '(그림 영역)' || b.to === 'keypad')) return; // 그림과 자판은 아래 별도 테스트
     const el = await reveal(label, nth, first);
     expect(el).toBeTruthy();
@@ -181,6 +187,23 @@ describe('뒤로는 들어온 화면으로', () => {
     exitBattle('brg');
     expect(mockRouter.dismissTo).toHaveBeenLastCalledWith('/ninv');
     expect(useApp.getState().invited).toBe(false);
+  });
+
+  it('첫 판을 마친 결과에서 뒤로는 홈, 곡을 마친 결과에서 뒤로는 무브 차트 (시작 전 확인이 아니라)', () => {
+    // 처음 들어가는 길은 기록에 남지 않는다
+    setStackReader(() => ['mfr']);
+    go('play');
+    expect(mockRouter.replace).toHaveBeenLastCalledWith('/play');
+    setStackReader(() => ['result']);
+    back('result');
+    expect(mockRouter.replace).toHaveBeenLastCalledWith('/home');
+    // 시작 전 확인 → 플레이도 바꾸기라 결과 아래에는 무브 차트가 남는다
+    setStackReader(() => ['home', 'chart', 'safe']);
+    go('play');
+    expect(mockRouter.replace).toHaveBeenLastCalledWith('/play');
+    setStackReader(() => ['home', 'chart', 'result']);
+    back('result');
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
   it('실패 화면에서 뒤로 나가면 실패 상황이 풀린다', () => {

@@ -14,6 +14,7 @@ import { TopBar } from '@/components/TopBar';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
+import { touchArea } from '@/components/touch';
 
 const PACKS = ['Tushar 팩', 'K팝', '비보이'];
 
@@ -54,26 +55,28 @@ export default function GeneratedChart() {
             key={p}
             accessibilityRole="button"
             accessibilityState={{ selected: packs[i] }}
-            hitSlop={4}
             onPress={() => (i === 0 ? nav.press('npk') : setPacks((v) => v.map((x, j) => (j === i ? !x : x))))}
-            style={{ height: 36, paddingHorizontal: 12, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: packs[i] ? color.INK : 'transparent', borderWidth: packs[i] ? 0 : 1, borderColor: color.DASH }}
+            style={touchArea(4, 0)}
           >
-            {packs[i] ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color.ACL }} /> : null}
-            <Txt size={13} color={packs[i] ? 'WHITE' : 'MUT'}>
-              {p}
-            </Txt>
+            <View style={{ height: 36, paddingHorizontal: 12, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: packs[i] ? color.INK : 'transparent', borderWidth: packs[i] ? 0 : 1, borderColor: color.DASH }}>
+              {packs[i] ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color.ACL }} /> : null}
+              <Txt size={13} color={packs[i] ? 'WHITE' : 'MUT'}>
+                {p}
+              </Txt>
+            </View>
           </Pressable>
         ))}
         <Pressable
           accessibilityRole="switch"
           accessibilityState={{ checked: noPower }}
-          hitSlop={4}
           onPress={() => useApp.getState().set({ noPower: !noPower })}
-          style={{ height: 36, paddingHorizontal: 12, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: noPower ? color.INK : 'transparent', borderWidth: noPower ? 0 : 1, borderColor: color.DASH }}
+          style={touchArea(4, 0)}
         >
-          <Txt size={13} color={noPower ? 'WHITE' : 'MUT'}>
-            파워 빼기
-          </Txt>
+          <View style={{ height: 36, paddingHorizontal: 12, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: noPower ? color.INK : 'transparent', borderWidth: noPower ? 0 : 1, borderColor: color.DASH }}>
+            <Txt size={13} color={noPower ? 'WHITE' : 'MUT'}>
+              파워 빼기
+            </Txt>
+          </View>
         </Pressable>
       </View>
       <BottomCTA

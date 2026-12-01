@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/Controls';
 import { LoginSheet } from '@/components/LoginSheet';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
+import { touchArea } from '@/components/touch';
 import { TopBar } from '@/components/TopBar';
 import { APP_LINK_HOST } from '@/config';
 import { Txt } from '@/components/Txt';
@@ -50,7 +51,7 @@ export default function SignUp() {
               <Txt size={15}>{t.label}</Txt>
             </Txt>
             {t.view ? (
-              <Pressable accessibilityRole="link" hitSlop={12} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/${t.view}.html`)}>
+              <Pressable accessibilityRole="link" style={touchArea(13, 12)} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/${t.view}.html`)}>
                 <Txt size={13} color="MUT">
                   보기
                 </Txt>

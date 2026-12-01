@@ -12,6 +12,7 @@ import { moveByKey } from '@/data/design';
 import { nextMoveIn, whereMove } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { IDLE, mix, poseOf, SPECIAL_POSES } from '@/figures/pose';
+import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
@@ -48,7 +49,7 @@ export default function LearnMove() {
             <Txt size={13}>{m.pack}</Txt>
           </View>
         </Row>
-        <View style={{ flexDirection: 'row', gap: 3 }} accessibilityLabel={`난이도 ${m.difficulty}`}>
+        <View style={{ flexDirection: 'row', gap: 3 }} accessibilityLabel={tr(`난이도 ${m.difficulty}`)}>
           {[1, 2, 3, 4].map((n) => (
             <View key={n} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color[n <= m.difficulty ? 'ACC' : 'GRY'] }} />
           ))}

@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Check } from '@/components/Icons';
 import { toast } from '@/components/Overlay';
+import { touchArea } from '@/components/touch';
 import { Txt } from '@/components/Txt';
 import { tr } from '@/i18n';
 import { levelNotReady } from '@/nav/system';
@@ -23,7 +24,7 @@ export function Segmented({
   disabled?: readonly number[];
 }) {
   return (
-    <View accessibilityRole="tablist" style={{ height, padding: 4, borderRadius: radius.r14, backgroundColor: color.SEG, flexDirection: 'row' }}>
+    <View accessibilityRole="tablist" style={{ height, borderRadius: radius.r14, backgroundColor: color.SEG, flexDirection: 'row' }}>
       {options.map((label, i) => {
         const on = i === value;
         const off = disabled.includes(i);
@@ -33,18 +34,22 @@ export function Segmented({
             accessibilityRole="tab"
             accessibilityState={{ selected: on, disabled: off }}
             onPress={() => onChange(i)}
-            style={{
-              flex: 1,
-              borderRadius: radius.r10,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: on ? color.CARD : 'transparent',
-              boxShadow: on ? shadow.small : undefined,
-            }}
+            style={{ flex: 1, padding: 4, paddingLeft: i === 0 ? 4 : 2, paddingRight: i === options.length - 1 ? 4 : 2 }}
           >
-            <Txt size={15} lh={1.2} color={on ? 'INK' : off ? 'DASH' : 'MUT'} numberOfLines={1}>
-              {label}
-            </Txt>
+            <View
+              style={{
+                flex: 1,
+                borderRadius: radius.r10,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: on ? color.CARD : 'transparent',
+                boxShadow: on ? shadow.small : undefined,
+              }}
+            >
+              <Txt size={15} lh={1.2} color={on ? 'INK' : off ? 'DASH' : 'MUT'} numberOfLines={1}>
+                {label}
+              </Txt>
+            </View>
           </Pressable>
         );
       })}
@@ -116,21 +121,24 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      hitSlop={4}
-      style={{
-        height: 36,
-        paddingHorizontal: 14,
-        borderRadius: radius.pill,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: selected ? color.INK : 'transparent',
-        borderWidth: selected ? 0 : 1,
-        borderColor: color.DASH,
-      }}
+      style={touchArea(4)}
     >
-      <Txt size={14} lh={1.2} color={selected ? 'WHITE' : 'INK'}>
-        {label}
-      </Txt>
+      <View
+        style={{
+          height: 36,
+          paddingHorizontal: 14,
+          borderRadius: radius.pill,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: selected ? color.INK : 'transparent',
+          borderWidth: selected ? 0 : 1,
+          borderColor: color.DASH,
+        }}
+      >
+        <Txt size={14} lh={1.2} color={selected ? 'WHITE' : 'INK'}>
+          {label}
+        </Txt>
+      </View>
     </Pressable>
   );
 }
@@ -143,18 +151,21 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
       accessibilityState={{ checked: value }}
       accessibilityLabel={label && tr(label)}
       onPress={() => onChange(!value)}
-      hitSlop={7}
-      style={{
-        width: 50,
-        height: 30,
-        padding: 3,
-        borderRadius: radius.r15,
-        backgroundColor: color[value ? 'ACC' : 'TOGGLE_OFF'],
-        flexDirection: 'row',
-        justifyContent: value ? 'flex-end' : 'flex-start',
-      }}
+      style={touchArea(7)}
     >
-      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: color.WHITE }} />
+      <View
+        style={{
+          width: 50,
+          height: 30,
+          padding: 3,
+          borderRadius: radius.r15,
+          backgroundColor: color[value ? 'ACC' : 'TOGGLE_OFF'],
+          flexDirection: 'row',
+          justifyContent: value ? 'flex-end' : 'flex-start',
+        }}
+      >
+        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: color.WHITE }} />
+      </View>
     </Pressable>
   );
 }
@@ -168,19 +179,22 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
       accessibilityState={{ checked: value }}
       accessibilityLabel={label && tr(label)}
       onPress={() => onChange(!value)}
-      hitSlop={11}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: shape === 'round' ? size / 2 : radius.r6,
-        borderWidth: value ? 0 : 2,
-        borderColor: color.DASH,
-        backgroundColor: value ? color.ACC : 'transparent',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      style={touchArea(11)}
     >
-      {value ? <Check size={11} /> : null}
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: shape === 'round' ? size / 2 : radius.r6,
+          borderWidth: value ? 0 : 2,
+          borderColor: color.DASH,
+          backgroundColor: value ? color.ACC : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {value ? <Check size={11} /> : null}
+      </View>
     </Pressable>
   );
 }

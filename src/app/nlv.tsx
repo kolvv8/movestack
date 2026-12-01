@@ -29,7 +29,11 @@ export default function LevelLocked() {
         value={locked - 1}
         disabled={[3, 4].filter((i) => i !== locked - 1)}
         onChange={(i) => {
-          if (i === 2) toLevel3('chart');
+          // 열린 레벨(Lv 1, 2)은 그 레벨 무브 차트로
+          if (i === 0 || i === 1) {
+            useApp.getState().set({ level: (i + 1) as 1 | 2 });
+            nav.press('chart');
+          } else if (i === 2) toLevel3('chart');
           else if (i === 3 || i === 4) useApp.getState().set({ lockedLevel: (i + 1) as 4 | 5 });
         }}
       />

@@ -8,6 +8,7 @@ import { LevelToggle, Segmented, type Level } from '@/components/Controls';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
 
@@ -41,7 +42,7 @@ export default function MakeBattle() {
             key={m.title}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={m.title}
+            accessibilityLabel={tr(m.title)}
             onPress={() => pick(i)}
             style={{ minHeight: 70, borderRadius: radius.r16, backgroundColor: color.CARD, borderWidth: on ? 2 : 1, borderColor: color[on ? 'ACC' : 'LINE'], paddingVertical: on ? 9 : 10, paddingHorizontal: on ? 13 : 14, flexDirection: 'row', alignItems: 'center', gap: 12, boxShadow: on ? shadow.card : undefined }}
           >

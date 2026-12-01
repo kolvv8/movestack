@@ -65,6 +65,8 @@ export const useLang = create<LangState>()(
 
 type Pattern = { re: RegExp; names: string[]; out: string };
 
+const HANGUL = /[가-힣]/;
+
 const escape = (s: string) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 
 /**
@@ -101,11 +103,17 @@ export function tr(text: string, lang: Lang = useLang.getState().lang): string {
     if (!m) continue;
     const values: Record<string, string> = {};
     p.names.forEach((n, i) => (values[n] = tr(m[i + 1] ?? '', lang)));
+    // 자리에 든 말을 바꾸지 못했으면 이 틀을 쓰지 않는다 ("새 챌린지"가 "새 Challenge"처럼 섞이지 않게).
+    // 사람 이름({name})만은 한글 그대로 둔다 (실제 방의 이름)
+    if (p.names.some((n) => n !== 'name' && HANGUL.test(values[n] ?? ''))) continue;
     result = p.out.replace(/\{(\w+)\}/g, (_, n: string) => values[n] ?? '');
     break;
   }
-  // '118 BPM, Lv 2, 무브 25개' 같은 꼬리표는 쉼표로 나눈 조각을 하나씩 바꾼다
-  if (result === undefined && text.includes(', ')) result = text.split(', ').map((part) => tr(part, lang)).join(', ');
+  // '118 BPM, Lv 2, 무브 25개' 같은 꼬리표는 쉼표로 나눈 조각을 하나씩 바꾼다. 못 바꾼 조각이 있으면 통째로 원문
+  if (result === undefined && text.includes(', ')) {
+    const parts = text.split(', ').map((part) => tr(part, lang));
+    if (!parts.some((part) => HANGUL.test(part))) result = parts.join(', ');
+  }
   result ??= text;
   if (cache[lang].size > 2000) cache[lang].clear();
   cache[lang].set(text, result);

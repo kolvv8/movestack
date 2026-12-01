@@ -12,6 +12,7 @@ import { Txt } from '@/components/Txt';
 import { songBlocks } from '@/data/songs';
 import type { PracticeKind } from '@/engine/timeline';
 import { PoseFigure } from '@/figures/PoseFigure';
+import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color, radius, shadow } from '@/theme/tokens';
@@ -44,7 +45,7 @@ export default function SectionPractice() {
       <TopBar title="구간 연습" onBack={nav.back} right={section} />
       <View style={{ flexDirection: 'row', gap: 4 }}>
         {blocks.map((x, i) => (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={x.name} accessibilityState={{ selected: i === sel }} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r10, boxShadow: i === sel ? shadow.ring : undefined }}>
+          <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr(x.name)} accessibilityState={{ selected: i === sel }} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r10, boxShadow: i === sel ? shadow.ring : undefined }}>
             <DifficultyFill difficulty={x.difficulty} style={{ height: 60, borderRadius: radius.r10, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={x.move} height={x.beats === 1 ? 26 : 46} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
