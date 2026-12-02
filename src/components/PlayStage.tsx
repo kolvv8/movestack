@@ -1,6 +1,6 @@
 import type { AudioSource } from 'expo-audio';
 import { useMemo, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { MoveLane, type LaneBlock } from '@/components/MoveLane';
 import { useScreenInsets } from '@/components/Screen';
@@ -73,6 +73,9 @@ type Props = {
   rivals?: { name: string; tone: ColorName; me: boolean }[];
 };
 
+/** 아래 무브 줄 묶음 높이: 지금과 다음 줄 18, 간격 6, 무브 줄 128, 여유 10 */
+const LANE_STACK = 162;
+
 /**
  * 플레이 화면 (4-5 플레이, 3-3 배틀 플레이가 함께 쓴다).
  * 음원과 박 시계에 맞춰 지금 무브가 바뀌고, 무브가 끝날 때 판정이 잠깐 뜨며, 점수와 콤보가 쌓인다.
@@ -80,6 +83,7 @@ type Props = {
  */
 export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onBack, onJudge, onEnd, side, battle, startAt, rivals }: Props) {
   const { top, rawBottom } = useScreenInsets();
+  const { height: winH } = useWindowDimensions();
   const blocks = timeline.blocks;
   const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, endBeat, startAt, judge: judgeDemo, onJudge, onEnd });
   const { idx, fresh, left, hold, judged, grades } = state;
@@ -103,6 +107,11 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
   const missed = (i: number) => grades[i] === 'c' || grades[i] === 'd';
   const nudge = idx > 1 && missed(idx - 1) && missed(idx - 2);
   const bottom = Math.max(rawBottom, 34) + 10;
+  // 가이드 아바타 크기: 위쪽 칸(점수, 내 카메라) 아래부터 무브 줄 위까지 들어가게.
+  // 키 큰 폰(820 이상)은 디자인대로 330, 작은 폰은 조금 위로 올리고 줄인다 (무브 줄에 가리지 않게)
+  const laneTop = winH - bottom - LANE_STACK;
+  const dancerTop = top + (winH >= 820 ? (battle ? 278 : 282) : battle ? 226 : 232);
+  const dancerH = Math.round(Math.max(170, Math.min(330, laneTop - dancerTop - 8)));
 
   return (
     <VideoPlaceholder tone="dark" style={{ flex: 1 }}>
@@ -213,8 +222,8 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
           </View>
         ) : null}
       </View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 64, top: top + (battle ? 278 : 282) }}>
-        <Dancer playback={playback} blocks={blocks} targets={guide} trs={trs} height={330} tone="WHITE" />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: dancerTop, alignItems: 'center' }}>
+        <Dancer playback={playback} blocks={blocks} targets={guide} trs={trs} height={dancerH} tone="WHITE" />
       </View>
       {side ?? (
         <View style={{ position: 'absolute', right: 20, top: top + (battle ? 152 : 160), zIndex: 3, width: 104, height: 136, borderRadius: radius.r14, backgroundColor: color.DK, borderWidth: 2, borderColor: color.CHIP, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>

@@ -421,6 +421,8 @@ export const en: Record<string, string> = {
   한국어: 'Korean',
   '회원 탈퇴': 'Delete account',
   필수: 'Required',
+  '세로로 돌려 주세요': 'Turn your phone upright',
+  'MOVE STACK은 폰을 세워 두고 춥니다': 'MOVE STACK is played with your phone standing upright',
   // 챌린지 탭
   갤러리에서: 'From gallery',
   '답 영상을 올리거나 내 영상으로 새 챌린지를 엽니다': 'Post a reply video, or start a new challenge with your own video',
