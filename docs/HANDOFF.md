@@ -83,7 +83,9 @@ cd server && cp .env.example .env && npm ci && npm test
 ## 5. 남은 일
 
 1. 카메라 방향 결정 (4절)
-2. 해커톤 제출 준비 (마감 2026-12-05): 제출 양식 항목 확인, 시연 영상, 설명문, 링크, Render 활용 설명 (Best Use of Render, Stable DevOps 가산점)
+2. 해커톤 제출 준비 (마감 2026-12-05)
+   - 끝: 영어 설명문 docs/SUBMISSION.md (아이디어, 되는 것, Render 구성도, Stable DevOps 근거, 2분 체험 순서), 저장소 첫 화면 README.md
+   - 남음: 제출 양식 항목에 맞추기 (안내 PDF가 이 컴퓨터에 없음), 시연 영상 찍고 SUBMISSION.md의 Demo video 칸 채우기
 3. 실제 폰 두 대로 실제 주소에서 배틀 한 판
 4. 나중에: EAS 개발 빌드와 Apple Team ID (iOS 딥링크 연결 파일에 필요)
 
