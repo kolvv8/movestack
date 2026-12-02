@@ -94,6 +94,11 @@ export type Tracking = 0 | 0.02 | 0.03 | 0.06;
 
 export const font = {
   family: 'MoveStack',
+  /**
+   * 글꼴 본래 줄 높이 (글자 크기 배수). hhea 위 2409 + 아래 674, 한 em 2048.
+   * iOS는 이보다 작은 줄 높이에서 글자를 줄 상자 아래에 붙여 윗부분이 잘리므로 Txt가 웹처럼 가운데로 내린다
+   */
+  natural: (2409 + 674) / 2048,
 } as const;
 
 /** 둥근 모서리. README 목록에 프로토타입의 24, 28, 30을 더했다 */

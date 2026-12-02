@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { SmallButton } from '@/components/Buttons';
 import { Txt } from '@/components/Txt';
-import { tr, useTr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
 const AVATAR_TEXT: Record<number, FontSize> = { 32: 14, 34: 14, 36: 15, 40: 17, 44: 18, 52: 22, 56: 24 };
@@ -141,6 +141,7 @@ export function ActionCard({
 
 /** 인증 표시 (18px ACC 원 안의 체크) */
 export function Verified() {
+  const tr = useTr();
   return (
     <View accessibilityLabel={tr('인증됨')} style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: color.ACC, alignItems: 'center', justifyContent: 'center' }}>
       <View style={{ width: 5, height: 9, borderRightWidth: 2, borderBottomWidth: 2, borderColor: color.WHITE, transform: [{ rotate: '45deg' }], marginTop: -2 }} />

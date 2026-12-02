@@ -22,6 +22,10 @@ export function Txt({ size = 15, color: c = 'INK', lh, track = 0, align, style, 
   const lang = useLang((s) => s.lang);
   const flat = Array.isArray(children) && children.every((c) => typeof c === 'string' || typeof c === 'number') ? children.join('') : children;
   const text = typeof flat === 'string' ? tr(flat, lang) : flat;
+  const lineHeight = Math.round(size * ratio);
+  // iOS는 줄 높이가 글꼴 본래 높이보다 작으면 글자를 줄 상자 아래에 붙여 윗부분이 잘린다 (큰 숫자 4,700의 위가 잘림).
+  // 웹(CSS)처럼 줄 상자 가운데에 오도록 위 여백만큼 내리고, 같은 만큼 아래 여백을 줄여 배치는 그대로 둔다
+  const iosShift = Platform.OS === 'ios' ? Math.max(0, (size * font.natural - lineHeight) / 2) : 0;
   return (
     <Text
       maxFontSizeMultiplier={maxFontSizeMultiplier}
@@ -32,12 +36,13 @@ export function Txt({ size = 15, color: c = 'INK', lh, track = 0, align, style, 
           fontFamily: font.family,
           fontWeight: '400',
           fontSize: size,
-          lineHeight: Math.round(size * ratio),
+          lineHeight,
           letterSpacing: track ? size * track : 0,
           color: color[c],
           textAlign: align,
         },
         Platform.OS === 'android' && { includeFontPadding: false },
+        iosShift > 0 && { paddingTop: iosShift, marginBottom: -iosShift },
         Platform.OS === 'web' && ({ wordBreak: 'keep-all' } as object),
         style,
       ]}

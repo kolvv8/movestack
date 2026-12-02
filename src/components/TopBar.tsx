@@ -3,13 +3,14 @@ import { Pressable, View } from 'react-native';
 
 import { Chevron } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, layout } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
 
 /** 뒤로, 닫기, 나가기를 모두 맡는 하나의 버튼. 왼쪽 위 44px 원 안의 < (README) */
 export function BackButton({ onPress, tone = 'light' }: { onPress: () => void; tone?: Tone }) {
+  const tr = useTr();
   return (
     <Pressable
       accessibilityRole="button"

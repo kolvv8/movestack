@@ -50,8 +50,9 @@ const [, , BASE, outPath, shots] = process.argv;
         steps.push(rec);
         return rec;
       },
+      // 뒤로 버튼은 한국어 화면에서 "뒤로", 영어 화면에서 "Back"
       async back(expect) {
-        return api.tap('뒤로', expect, { role: 'button', nth: 0 });
+        return api.tap(/^(뒤로|Back)$/, expect, { role: 'button', nth: 0 });
       },
       async tab(name, expect) {
         return api.tap(name, expect, { role: 'tab', nth: 0 });
@@ -107,7 +108,8 @@ const [, , BASE, outPath, shots] = process.argv;
     await f.tab('랭킹', 'brk');
     await f.tab('MY', 'mfm');
     await f.tab('춤추기', 'song');
-    await f.tab('홈', 'home');
+    // 곡 고르기에는 하단바가 없다 (screens.json tabBar: false)
+    await f.back('home');
   });
 
   // 2. 곡 고르기 → 곡 B → 차트 → 안전 확인 → 플레이 → 결과 → 다시 추기 → 플레이 나가기
@@ -117,8 +119,10 @@ const [, , BASE, outPath, shots] = process.argv;
     await f.tap('예시 곡 B', 'song', { loose: true });
     await f.tap('차트 보기', 'chart');
     await f.text(/예시 곡 B/, '차트가 곡 B');
-    await f.tap('시작하기', 'safe');
-    await f.tap('시작하기', 'play');
+    // 시작 전 확인은 파워 무브가 있는 차트에서만 나온다
+    const s = await f.tap('시작하기');
+    if (s.at === 'safe') await f.tap('시작하기', 'play');
+    else if (s.at !== 'play') s.problem = `기대 safe 또는 play, 실제 ${s.at}`;
     await f.waitFor(/result/, 80000, '곡 B 끝까지 → 결과');
     await f.text(/예시 곡 B/, '결과가 곡 B');
     await f.tap('다시 추기', 'play');
@@ -161,7 +165,8 @@ const [, , BASE, outPath, shots] = process.argv;
     await f.waitFor(/mdu/, 70000, '끝 → 1대1 결과');
     await f.tap('무브 비교', 'compare');
     await f.back('mdu');
-    await f.back('home');
+    // 곡을 마친 뒤 뒤로는 들어온 기록을 따라 무브 차트로 (시작 전 확인과 플레이는 건너뛴다)
+    await f.back('chart');
   });
 
   // 6. 배틀 (서버 없이): 홈 방 만들기 → 방 만들기 → 로비 → 시작 → 배틀 → 결과 → 뒤로
@@ -211,7 +216,8 @@ const [, , BASE, outPath, shots] = process.argv;
     await f.text(/Battle|Quick dance|Dance now/i, '영어로 바뀐 홈');
     await f.shot('home-en');
     await f.open('mst');
-    await f.tap('한국어', 'mst');
+    // 영어 화면에서는 한국어 칸도 영어 이름
+    await f.tap('Korean', 'mst');
     await f.tap('바꾸기', 'nch');
     await f.shot('creator-home');
     await f.tab('MY', 'smy');

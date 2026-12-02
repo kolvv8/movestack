@@ -3,7 +3,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Stripes } from '@/components/Stripes';
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, difficultyColor, difficultyName, radius, shadow, type Difficulty } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -44,6 +44,7 @@ export function MoveTile({
   onPress?: () => void;
   selected?: boolean;
 }) {
+  const tr = useTr();
   const fg = difficultyColor[tone][difficulty].fg;
   const body = (
     <DifficultyFill

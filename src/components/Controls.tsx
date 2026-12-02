@@ -4,7 +4,7 @@ import { Check } from '@/components/Icons';
 import { toast } from '@/components/Overlay';
 import { touchArea } from '@/components/touch';
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { levelNotReady } from '@/nav/system';
 import { color, radius, shadow } from '@/theme/tokens';
 
@@ -77,6 +77,7 @@ export function LevelToggle({
   variant?: 'buttons' | 'segment';
   locked?: readonly Level[];
 }) {
+  const tr = useTr();
   // 준비 중인 레벨은 그 화면이 따로 정한 일이 없으면 준비 중이라고 알린다
   const press = (lv: Level) => (locked.includes(lv) ? (onLockedPress ? onLockedPress(lv) : toast(levelNotReady(lv))) : onChange(lv));
   if (variant === 'segment') {
@@ -145,6 +146,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
 
 /** 켜고 끄기: 50×30, 안쪽 3, 손잡이 24 */
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
+  const tr = useTr();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -172,6 +174,7 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
 
 /** 고르기 상자. square: 약관 동의 (22px, 모서리 6), round: 공개 동의 (24px 원) */
 export function Checkbox({ value, onChange, shape = 'square', label }: { value: boolean; onChange: (v: boolean) => void; shape?: 'square' | 'round'; label?: string }) {
+  const tr = useTr();
   const size = shape === 'round' ? 24 : 22;
   return (
     <Pressable
@@ -201,6 +204,7 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
 
 /** 고르기 카드: 라디오, 제목 18, 설명 13. 고른 카드는 2px ACC 테두리 (배틀 방식, 올릴 곳) */
 export function OptionCard({ title, desc, selected, onPress }: { title: string; desc: string; selected: boolean; onPress: () => void }) {
+  const tr = useTr();
   return (
     <Pressable
       accessibilityRole="radio"

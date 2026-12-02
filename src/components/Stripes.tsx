@@ -3,7 +3,7 @@ import { Pressable, View, type LayoutChangeEvent, type StyleProp, type ViewStyle
 
 import { color, type ColorName } from '@/theme/tokens';
 import { toast } from '@/components/Overlay';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { NO_VIDEO } from '@/nav/system';
 
 type Props = {
@@ -64,6 +64,7 @@ export function Stripes({ a, b, band, style, children }: Props) {
 
 /** 재생 단추가 가운데 있는 영상 자리 (어두운 줄무늬), 위쪽 양옆에 꼬리표를 붙인다 */
 export function VideoBox({ height, left, right, style, radiusSize = 20 }: { height: number; left?: ReactNode; right?: ReactNode; style?: StyleProp<ViewStyle>; radiusSize?: number }) {
+  const tr = useTr();
   return (
     <VideoPlaceholder tone="dark" style={[{ height, borderRadius: radiusSize, alignItems: 'center', justifyContent: 'center' }, style]}>
       {left ? <View style={{ position: 'absolute', left: 12, top: 12, zIndex: 5 }}>{left}</View> : null}

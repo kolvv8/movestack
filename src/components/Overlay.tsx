@@ -6,7 +6,7 @@ import { create } from 'zustand';
 
 import { useScreenInsets } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { alpha, color, radius, shadow } from '@/theme/tokens';
 
 /**
@@ -14,6 +14,7 @@ import { alpha, color, radius, shadow } from '@/theme/tokens';
  * 화면(Screen)의 overlay 자리에 둔다. 덮개를 누르면 닫힌다.
  */
 export function BottomSheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: ReactNode }) {
+  const tr = useTr();
   const { bottom } = useScreenInsets();
   if (!visible) return null;
   return (
@@ -75,6 +76,7 @@ export const toast = (message: string, opts?: ToastOptions) => useToast.getState
  * 1.8초 뒤 사라지고 화면을 옮기면 바로 사라진다. 루트 레이아웃에 하나만 둔다.
  */
 export function ToastHost() {
+  const tr = useTr();
   const message = useToast((s) => s.message);
   const action = useToast((s) => s.action);
   const pathname = usePathname();

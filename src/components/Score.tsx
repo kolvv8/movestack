@@ -1,13 +1,14 @@
 import { View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, radius, type ColorName, type FontSize } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
 
 /** 별 다섯: 45도 돌린 둥근 사각형. 어두운 화면은 ACL과 CHIP, 밝은 화면은 ACC와 GRY */
 export function StarRow({ count, tone = 'dark', size = 11 }: { count: number; tone?: Tone; size?: 11 | 14 | 18 }) {
+  const tr = useTr();
   const on: ColorName = tone === 'dark' ? 'ACL' : 'ACC';
   const off: ColorName = tone === 'dark' ? 'CHIP' : 'GRY';
   return (

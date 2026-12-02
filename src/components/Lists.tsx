@@ -62,13 +62,9 @@ export function ChecklistRow({ label, checked, onPress, first, borderless, mark 
 
 /** 설정과 목록의 한 줄: 왼쪽 이름(과 보조 글), 오른쪽 요소 */
 export function ListRow({ label, sub, right, onPress, first }: { label: string; sub?: string; right?: ReactNode; onPress?: () => void; first?: boolean }) {
-  return (
-    <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      style={{ minHeight: 52, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first ? 0 : 1, borderTopColor: color.LINE }}
-    >
+  const style = { minHeight: 52, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: first ? 0 : 1, borderTopColor: color.LINE } as const;
+  const body = (
+    <>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt size={16} lh={1.3}>
           {label}
@@ -86,7 +82,15 @@ export function ListRow({ label, sub, right, onPress, first }: { label: string; 
       ) : (
         right
       )}
+    </>
+  );
+  // 누를 동작이 없는 줄은 버튼이 아니다. 비활성 버튼으로 그리면 웹에서 안의 버튼(토글, 바꾸기 등)까지 비활성으로 읽힌다
+  return onPress ? (
+    <Pressable accessibilityRole="button" onPress={onPress} style={style}>
+      {body}
     </Pressable>
+  ) : (
+    <View style={style}>{body}</View>
   );
 }
 

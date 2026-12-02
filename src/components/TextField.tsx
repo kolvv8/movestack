@@ -3,7 +3,7 @@ import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 
 import { SmallButton } from '@/components/Buttons';
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, font, radius } from '@/theme/tokens';
 
 type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
@@ -18,6 +18,7 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
 
 /** 입력칸: 위에 13px 이름, 높이 52, 모서리 14, CARD 바탕, 1px LINE 테두리 */
 export function TextField({ label, password, onToggleShow, action, placeholder, ...input }: Props) {
+  const tr = useTr();
   const [shown, setShown] = useState(false);
   // 비밀번호 칸: 보이는 동안은 숨기기 (빈 칸에서도 눌렀는지 알 수 있게)
   const right = password ? { label: shown ? '숨기기' : '보기', onPress: () => (setShown((v) => !v), onToggleShow?.()) } : action;

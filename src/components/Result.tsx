@@ -6,7 +6,7 @@ import { StarRow } from '@/components/Score';
 import { Txt } from '@/components/Txt';
 import { GRADE_NAME, SECTIONS, type Grade, type ScoreResult } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, radius, type Difficulty } from '@/theme/tokens';
 
 /** 점수 카드: 곡 이름, 큰 점수, 별, 최고 콤보와 판정 수 */
@@ -70,6 +70,7 @@ export function SectionBars({ sections }: { sections: ScoreResult['sections'] })
 
 /** 다시 볼 무브 카드 */
 export function ReviewCard({ move, name, difficulty, grade, section, onPress }: { move: string; name: string; difficulty: Difficulty; grade: Grade; section: string; onPress?: () => void }) {
+  const tr = useTr();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={tr(name)} onPress={onPress} style={({ pressed }) => ({ flex: 1, minWidth: 0, opacity: pressed ? 0.85 : 1 })}>
       <Card r={16} padding={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

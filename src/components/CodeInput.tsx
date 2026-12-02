@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, radius } from '@/theme/tokens';
 import { isRoomCode, ROOM_CHARS, ROOM_CODE_LENGTH } from '@shared/room';
 
@@ -14,6 +14,7 @@ export { isRoomCode };
 
 /** 코드 칸 6개. 다음에 채울 칸은 2px ACC 테두리 */
 export function CodeCells({ value }: { value: string }) {
+  const tr = useTr();
   return (
     <View accessibilityLabel={tr(`방 코드 ${value || '비어 있음'}`)} style={{ flexDirection: 'row', gap: 6 }}>
       {Array.from({ length: CODE_LENGTH }, (_, i) => {

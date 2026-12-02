@@ -5,7 +5,7 @@ import { DifficultyFill } from '@/components/Move';
 import { Txt } from '@/components/Txt';
 import { moveByKey } from '@/data/design';
 import { PoseFigure } from '@/figures/PoseFigure';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, difficultyColor, radius, shadow } from '@/theme/tokens';
 
 /** 지금까지 쌓인 무브 (예시) */
@@ -33,6 +33,7 @@ export function StackTile({ move, height, figure, tone = 'dark', radiusSize = 10
 
 /** 참가자 줄: 이름과 남은 기회 점. 탈락한 사람은 점선 칸 */
 export function StackPlayers() {
+  const tr = useTr();
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {STACKERS.map(({ p, lives, out, me }) => (

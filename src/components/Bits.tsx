@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, radius, type ColorName } from '@/theme/tokens';
 import { touchArea } from '@/components/touch';
 
@@ -105,6 +105,7 @@ export function Badge({ label, bg = 'ACC', fg = 'WHITE', size = 13 }: { label: s
 
 /** 누를 수 있는 글자 (높이 44를 채우는 터치 영역) */
 export function Link({ label, onPress, size = 15, tone = 'INK', track }: { label: string; onPress?: () => void; size?: 13 | 14 | 15; tone?: ColorName; track?: 0.06 }) {
+  const tr = useTr();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label && tr(label)} onPress={onPress} style={touchArea(14, 10)}>
       <Txt size={size} color={tone} track={track}>

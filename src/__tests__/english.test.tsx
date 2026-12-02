@@ -121,3 +121,23 @@ describe('영어 문구 규칙', () => {
     }
   });
 });
+
+describe('언어를 바꾸면 이미 그려진 화면도 바뀐다', () => {
+  it('하단바와 뒤로 버튼의 읽어 주는 이름', async () => {
+    const { TabBar } = require('@/components/TabBar') as typeof import('@/components/TabBar');
+    const { BackButton } = require('@/components/TopBar') as typeof import('@/components/TopBar');
+    useLang.getState().setLang('ko');
+    await render(
+      <>
+        <BackButton onPress={() => {}} />
+        <TabBar active="home" onPress={() => {}} />
+      </>,
+    );
+    expect(screen.getByLabelText('홈')).toBeTruthy();
+    expect(screen.getByLabelText('뒤로')).toBeTruthy();
+    await act(async () => useLang.getState().setLang('en'));
+    expect(screen.getByLabelText('Home')).toBeTruthy();
+    expect(screen.getByLabelText('Back')).toBeTruthy();
+    expect(screen.queryByLabelText('홈')).toBeNull();
+  });
+});

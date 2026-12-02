@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -18,6 +18,7 @@ type BaseProps = {
 
 /** 주 버튼: 높이 56, 모서리 16, ACC, 흰 글 18. 화면 아래쪽에 하나만 둔다 */
 export function PrimaryButton({ label, onPress, disabled, style, a11yLabel, ink }: BaseProps & { ink?: boolean }) {
+  const tr = useTr();
   return (
     <Pressable
       accessibilityRole="button"
@@ -48,6 +49,7 @@ export function PrimaryButton({ label, onPress, disabled, style, a11yLabel, ink 
 
 /** 보조 버튼: 높이 52, 모서리 16, 1.5px 테두리, 16px. 주 버튼 아래 한 줄에 둘까지 */
 export function SecondaryButton({ label, onPress, disabled, style, tone = 'light', a11yLabel }: BaseProps & { tone?: Tone }) {
+  const tr = useTr();
   const fg: ColorName = tone === 'dark' ? 'WHITE' : 'INK';
   return (
     <Pressable
@@ -79,6 +81,7 @@ export function SecondaryButton({ label, onPress, disabled, style, tone = 'light
 
 /** 작은 버튼: 높이 44, 좌우 14, 모서리 12, 14px. INK 바탕 흰 글 또는 1.5px 테두리 */
 export function SmallButton({ label, onPress, disabled, style, variant = 'fill', tone = 'light', a11yLabel }: BaseProps & { variant?: 'fill' | 'outline' | 'accent'; tone?: Tone }) {
+  const tr = useTr();
   const fill = variant === 'fill';
   const accent = variant === 'accent';
   const ink: ColorName = tone === 'dark' ? 'WHITE' : 'INK';

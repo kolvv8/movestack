@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { useTr } from '@/i18n';
 import { useStage } from '@/theme/stage';
 import { color } from '@/theme/tokens';
 
@@ -23,6 +23,7 @@ type Props = {
  * 트랙 어디든 누르면 가까운 손잡이가 오고, 그대로 끌어 옮긴다.
  */
 export function BpmRangeSlider({ value, onChange, min = 80, max = 160, tick = 20, step = 1 }: Props) {
+  const tr = useTr();
   const [w, setW] = useState(0);
   const { scale } = useStage();
   const track = useRef<ComponentRef<typeof View>>(null);
