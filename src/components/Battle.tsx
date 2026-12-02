@@ -27,9 +27,9 @@ export function PlayerTile({ p, status, ready, compact }: { p: Player; status: s
   const small = compact && tr(p.name, lang).length > 3;
   return (
     <View style={{ flex: 1, minWidth: 0, height: 92, borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, boxShadow: shadow.card, padding: 12, justifyContent: 'space-between' }}>
-      <Row gap={small ? 8 : 10}>
+      <Row gap={small ? 6 : 10}>
         <Avatar letter={p.letter} tone={p.tone} size={small ? 32 : 36} />
-        <Txt size={small ? 16 : 18} numberOfLines={1} style={{ flexShrink: 1 }}>
+        <Txt size={small ? 14 : 18} numberOfLines={1} style={{ flexShrink: 1 }}>
           {p.name}
         </Txt>
       </Row>

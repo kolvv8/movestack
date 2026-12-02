@@ -18,9 +18,10 @@ const Tile = memo(function Tile({ b, left }: { b: LaneBlock; left: number }) {
   const fg = difficultyColor.dark[b.difficulty].fg;
   return (
     <View style={{ position: 'absolute', left, top: 16, width: b.beats * PPB - GAP, height: 108 }}>
-      <DifficultyFill difficulty={b.difficulty} tone="dark" style={{ flex: 1, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', gap: 2, paddingBottom: 6, overflow: 'hidden' }}>
-        <PoseFigure move={b.move} height={70} tone={fg} />
-        <Txt size={13} lh={1.2} color={fg} numberOfLines={1}>
+      <DifficultyFill difficulty={b.difficulty} tone="dark" style={{ flex: 1, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', gap: 2, paddingBottom: 5, paddingHorizontal: 2, overflow: 'hidden' }}>
+        <PoseFigure move={b.move} height={66} tone={fg} />
+        {/* 짧은 칸에 긴 이름(영어)은 두 줄까지 */}
+        <Txt size={13} lh={1.15} color={fg} numberOfLines={2} align="center">
           {b.name}
         </Txt>
       </DifficultyFill>

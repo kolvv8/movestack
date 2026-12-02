@@ -19,7 +19,8 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
 /** 입력칸: 위에 13px 이름, 높이 52, 모서리 14, CARD 바탕, 1px LINE 테두리 */
 export function TextField({ label, password, onToggleShow, action, placeholder, ...input }: Props) {
   const [shown, setShown] = useState(false);
-  const right = password ? { label: '보기', onPress: () => (setShown((v) => !v), onToggleShow?.()) } : action;
+  // 비밀번호 칸: 보이는 동안은 숨기기 (빈 칸에서도 눌렀는지 알 수 있게)
+  const right = password ? { label: shown ? '숨기기' : '보기', onPress: () => (setShown((v) => !v), onToggleShow?.()) } : action;
   return (
     <View style={{ gap: 6 }}>
       {label ? (

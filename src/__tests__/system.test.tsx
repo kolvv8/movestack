@@ -58,6 +58,13 @@ describe('공유', () => {
     expect(await shareLink()).toBe('copied');
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('https://movestackapp.xyz');
     expect(useToast.getState().message).toBe('링크를 복사했어요');
+    // 공유 창을 닫으면 복사하지 않는다
+    useToast.getState().hide();
+    (Clipboard.setStringAsync as jest.Mock).mockClear();
+    share.mockRejectedValueOnce(Object.assign(new Error('cancel'), { name: 'AbortError' }));
+    expect(await shareLink()).toBe('cancelled');
+    expect(Clipboard.setStringAsync).not.toHaveBeenCalled();
+    expect(useToast.getState().message).toBeFalsy();
   });
 });
 

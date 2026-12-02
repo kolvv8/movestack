@@ -53,12 +53,13 @@ export const levelNotReady = (lv: number) => `Lv ${lv}${lv === 3 ? '은' : '는'
 
 const INVITE = { message: 'MOVE STACK에서 같이 춰요', url: `https://${APP_LINK_HOST}` };
 
-/** 링크 공유. 공유 창이 없거나 실패하면 링크를 복사하고 알린다 */
-export async function shareLink(message = INVITE.message, url = INVITE.url): Promise<'shared' | 'copied' | 'failed'> {
+/** 링크 공유. 공유 창이 없거나 실패하면 링크를 복사하고 알린다. 사용자가 공유 창을 닫았으면 아무것도 하지 않는다 */
+export async function shareLink(message = INVITE.message, url = INVITE.url): Promise<'shared' | 'cancelled' | 'copied' | 'failed'> {
   try {
     await Share.share({ message: `${tr(message)} ${url}`, url });
     return 'shared';
-  } catch {
+  } catch (e) {
+    if ((e as { name?: string } | null)?.name === 'AbortError') return 'cancelled';
     try {
       await Clipboard.setStringAsync(url);
       toast('링크를 복사했어요');

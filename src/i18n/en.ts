@@ -6,7 +6,7 @@
 import type { ScreenKey } from '@/nav/screenKeys';
 
 /** 영어판을 둔 핵심 흐름 화면 (시작, 홈, 곡 고르기, 무브 차트, 플레이, 결과, 로비, 랭킹, 배틀, 연습, 1대1 결과, 무브 배우기와 비교, 설정) */
-export const CORE_SCREENS: ScreenKey[] = ['spl', 'nob', 'nlg', 'mfr', 'home', 'song', 'chart', 'safe', 'play', 'result', 'nru', 'nci', 'ninv', 'blb', 'blbg', 'brk', 'nef', 'bmk', 'bpl', 'brs', 'brg', 'prac', 'mdu', 'learn', 'compare', 'nlv', 'mst', 'nem', 'mfm'];
+export const CORE_SCREENS: ScreenKey[] = ['spl', 'nob', 'nlg', 'mfr', 'home', 'song', 'chart', 'safe', 'play', 'result', 'nru', 'nci', 'ninv', 'blb', 'blbg', 'brk', 'nef', 'bmk', 'bpl', 'brs', 'brg', 'prac', 'mdu', 'learn', 'compare', 'nlv', 'mst', 'nem', 'mfm', 'sch', 'nec'];
 
 /** 예시 사람 이름과 아바타 글자 */
 const PEOPLE: Record<string, string> = {
@@ -331,7 +331,7 @@ export const en: Record<string, string> = {
   '구간 전체': 'Whole section',
   '앞 무브의 끝 자세': "Previous move's end pose",
   '앞 무브의 끝 자세에서 무게를 어디에 두는지 먼저 확인하세요': "First check where your weight sits in the previous move's end pose",
-  '앞뒤 무브와 이어서': 'Link with the moves before and after',
+  '앞뒤 무브와 이어서': 'Link moves',
   '이 무브 4번 반복': 'Repeat this move 4 times',
   '이 무브의 끝 자세': "This move's end pose",
   '첫 번째': '1st',
@@ -360,6 +360,7 @@ export const en: Record<string, string> = {
   기본: 'Basic',
   '다음 무브': 'Next move',
   보기: 'View',
+  숨기기: 'Hide',
   뒤: 'Back',
   옆: 'Side',
   정면: 'Front',
@@ -396,7 +397,7 @@ export const en: Record<string, string> = {
   문의하기: 'Contact us',
   '받은 도전과 결과': 'Duels and results',
   버전: 'Version',
-  '새 챌린지': 'New challenges',
+  '새 챌린지': 'New challenge',
   '소리와 진동': 'Sound and vibration',
   신청: 'Apply',
   '얼굴 가리기': 'Face blur',
@@ -420,6 +421,18 @@ export const en: Record<string, string> = {
   한국어: 'Korean',
   '회원 탈퇴': 'Delete account',
   필수: 'Required',
+  // 챌린지 탭
+  갤러리에서: 'From gallery',
+  '답 영상을 올리거나 내 영상으로 새 챌린지를 엽니다': 'Post a reply video, or start a new challenge with your own video',
+  '다시 올리기': 'Post again',
+  스테이지: 'Stage',
+  '지금 추기': 'Dance now',
+  '참여 중인 챌린지': 'Challenges you joined',
+  '참여 중인 챌린지가 없습니다': "You haven't joined a challenge yet",
+  참여하기: 'Join',
+  '참여할 수 있는 챌린지': 'Challenges you can join',
+  '팬 클립': 'Fan clips',
+  '아래 챌린지에 참여하거나, 내 영상으로 새 챌린지를 여세요': 'Join a challenge below, or start a new one with your own video',
   선택: 'Optional',
   // MY (기록 있음, 처음)
   '가입 없이 연습 중': 'Practicing without an account',
@@ -497,6 +510,7 @@ export const en: Record<string, string> = {
  */
 export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   // 문장
+  ['{song}에서 나오는 곳: Lv {n} {section}', 'Where it appears in {song}: Lv {n} {section}'],
   // 로비와 배틀 결과 (실제 방의 이름이 들어간다)
   ['{name}이 자리를 잡는 중입니다. 지금 시작하면 {n}명으로 진행됩니다', '{name} is getting in position. Start now to play with {n}'],
   ['{name}가 자리를 잡는 중입니다. 지금 시작하면 {n}명으로 진행됩니다', '{name} is getting in position. Start now to play with {n}'],
@@ -560,7 +574,6 @@ export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   ['{name}의 도전', "{name}'s duel"],
   ['최고 콤보 {n}', 'Best combo {n}'],
   ['난이도 {n}', 'Difficulty {n}'],
-  ['{song}에서 나오는 곳: Lv {n} {section}', 'Where it appears in {song}: Lv {n} {section}'],
   ['Lv {n} 무브 차트는 준비 중입니다', 'The Lv {n} move chart is coming soon'],
   ['어려운 무브 {n}종', '{n} hard move types'],
   ['저장된 영상 {n}개', '{n} saved videos'],
@@ -573,6 +586,9 @@ export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   ['나만 보기 {n}개', '{n} only me'],
   ['다음에 모을 무브: {move}', 'Next move to collect: {move}'],
   ['모은 무브 {n} / {n2}', 'Moves collected {n} / {n2}'],
+  ['{n}개 모두 보기', 'See all {n}'],
+  ['참여 {n}명', '{n} joined'],
+  ['내 순위 {n}위', 'My rank #{n}'],
   ['무브 {n}개', '{n} moves'],
   ['무브 {n}종', '{n} move types'],
   ['별 {n}개', '{n} stars'],
