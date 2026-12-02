@@ -15,6 +15,7 @@ import { PoseFigure } from '@/figures/PoseFigure';
 import { poseOf } from '@/figures/pose';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** 확인이 필요한 무브 (몸이 돌거나 뒤집히는 무브, 예시) */
 const NEEDS_CHECK = new Set(['jturn', 'sixstep', 'freeze']);
@@ -37,7 +38,7 @@ export default function ConfirmMoves() {
   const similar = [m.key, ...moves.filter((x) => x.key !== m.key && x.pack === m.pack && x.difficulty === m.difficulty).map((x) => x.key)].slice(0, 3);
   const [pick, setPick] = useState(0);
   const chosen = moveByKey[similar[pick] ?? m.key] ?? m;
-  const tr = transitionBeats(poseOf(chosen), b.beats);
+  const moveBeats = transitionBeats(poseOf(chosen), b.beats);
   const c = cue(poseOf(chosen));
   return (
     <Screen>
@@ -50,7 +51,7 @@ export default function ConfirmMoves() {
           <Pressable
             key={i}
             accessibilityRole="button"
-            accessibilityLabel={x.name}
+            accessibilityLabel={tr(x.name)}
             onPress={() => (setSel(i), setPick(0))}
             style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r8, boxShadow: i === sel ? shadow.ring : undefined }}
           >
@@ -76,7 +77,7 @@ export default function ConfirmMoves() {
         {similar.map((k, i) => {
           const x = moveByKey[k]!;
           return (
-            <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: i === pick }} accessibilityLabel={x.name} onPress={() => setPick(i)} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 }}>
+            <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: i === pick }} accessibilityLabel={tr(x.name)} onPress={() => setPick(i)} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 }}>
               <View style={{ width: '100%', borderRadius: radius.r12, boxShadow: i === pick ? shadow.ring : undefined }}>
                 <DifficultyFill difficulty={x.difficulty} style={{ height: 76, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
                   <PoseFigure move={k} height={68} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
@@ -102,7 +103,7 @@ export default function ConfirmMoves() {
       <Card r={16} padding={8} style={{ minHeight: 56, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ gap: 2 }}>
           <Txt size={18}>{chosen.name}</Txt>
-          <Txt size={13} color="MUT">{`${b.beats}박, 이동 ${tr}박, 유지 ${b.beats - tr}박, ${chosen.pack}`}</Txt>
+          <Txt size={13} color="MUT">{`${b.beats}박, 이동 ${moveBeats}박, 유지 ${b.beats - moveBeats}박, ${chosen.pack}`}</Txt>
         </View>
         <Row gap={10}>
           {c.short ? (

@@ -77,7 +77,7 @@ export default function ClipView() {
         {REACTIONS.map((m) => {
           const d = moveByKey[m]?.difficulty ?? 1;
           return (
-            <Pressable key={m} accessibilityRole="button" accessibilityLabel={moveByKey[m]?.name} onPress={() => toast(NOT_READY.t7!)} style={{ flex: 1, minWidth: 0 }}>
+            <Pressable key={m} accessibilityRole="button" accessibilityLabel={tr(moveByKey[m]?.name ?? '')} onPress={() => toast(NOT_READY.t7!)} style={{ flex: 1, minWidth: 0 }}>
               <DifficultyFill difficulty={d} tone="dark" style={{ height: 72, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
                 <PoseFigure move={m} height={64} tone={difficultyColor.dark[d].fg} />
               </DifficultyFill>

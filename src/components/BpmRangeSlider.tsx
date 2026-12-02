@@ -1,8 +1,9 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { Platform, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { tr } from '@/i18n';
+import { useStage } from '@/theme/stage';
 import { color } from '@/theme/tokens';
 
 const HANDLE = 28;
@@ -23,6 +24,7 @@ type Props = {
  */
 export function BpmRangeSlider({ value, onChange, min = 80, max = 160, tick = 20, step = 1 }: Props) {
   const [w, setW] = useState(0);
+  const { scale } = useStage();
   const track = useRef<ComponentRef<typeof View>>(null);
   const drag = useRef<{ which: 0 | 1; left: number } | null>(null);
 
@@ -36,10 +38,21 @@ export function BpmRangeSlider({ value, onChange, min = 80, max = 160, tick = 20
     if (next[0] !== value[0] || next[1] !== value[1]) onChange(next);
   };
 
+  /**
+   * 트랙 왼쪽 끝의 실제 화면 좌표. 앱의 measure는 비율 조정이 반영된 좌표지만,
+   * 웹의 measure는 비율 조정 전 좌표라 웹에서는 화면에 보이는 상자로 읽는다
+   */
+  const trackLeft = (cb: (left: number) => void) => {
+    const node = track.current as unknown as { getBoundingClientRect?: () => { left: number } } | null;
+    if (Platform.OS === 'web' && node?.getBoundingClientRect) return cb(node.getBoundingClientRect().left + window.scrollX);
+    track.current?.measure((_x, _y, _w, _h, left) => cb(left));
+  };
+
   const onGrant = (e: GestureResponderEvent) => {
     const pageX = e.nativeEvent.pageX;
-    track.current?.measure((_x, _y, _w, _h, left) => {
-      const x = pageX - left;
+    // 손가락 위치와 트랙 위치는 실제 화면 좌표라 그리는 단위(402 기준)로 나눈다
+    trackLeft((left) => {
+      const x = (pageX - left) / scale;
       const which = Math.abs(x - toX(value[0])) <= Math.abs(x - toX(value[1])) ? 0 : 1;
       drag.current = { which, left };
       update(which, x);
@@ -47,7 +60,7 @@ export function BpmRangeSlider({ value, onChange, min = 80, max = 160, tick = 20
   };
   const onMove = (e: GestureResponderEvent) => {
     const d = drag.current;
-    if (d) update(d.which, e.nativeEvent.pageX - d.left);
+    if (d) update(d.which, (e.nativeEvent.pageX - d.left) / scale);
   };
   const onEnd = () => {
     drag.current = null;

@@ -14,6 +14,7 @@ import { GRADE_NAME } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { useScreen } from '@/nav/useScreen';
 import { color, font, radius, shadow } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const CHORUS = levelBlocks('Lv 2').filter((b) => b.section === '후렴');
 const SUGGEST = ['시선 처리가 좋아요', '착지가 안정적이에요', '팔을 더 크게'];
@@ -22,7 +23,8 @@ const SUGGEST = ['시선 처리가 좋아요', '착지가 안정적이에요', '
 export default function LeaveComment() {
   const nav = useScreen('scm');
   const [sel, setSel] = useState(Math.max(0, CHORUS.findIndex((b) => b.move === 'jturn')));
-  const [text, setText] = useState('시선을 끝까지 가져간 게 좋아요');
+  // 예시 코멘트는 지금 언어로 채운다
+  const [text, setText] = useState(() => tr('시선을 끝까지 가져간 게 좋아요'));
   const b = CHORUS[sel] ?? CHORUS[0]!;
   return (
     <Screen>
@@ -33,7 +35,7 @@ export default function LeaveComment() {
       </Txt>
       <View style={{ flexDirection: 'row', gap: 3 }}>
         {CHORUS.map((x, i) => (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r8, boxShadow: i === sel ? shadow.ring : undefined }}>
+          <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr(x.name)} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r8, boxShadow: i === sel ? shadow.ring : undefined }}>
             <DifficultyFill difficulty={x.difficulty} style={{ height: 58, borderRadius: radius.r8, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={x.move} height={x.beats === 1 ? 26 : 46} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
@@ -51,7 +53,7 @@ export default function LeaveComment() {
       </View>
       <View style={{ minHeight: 56, borderRadius: radius.r14, backgroundColor: color.CARD, borderWidth: 2, borderColor: color.ACC, paddingVertical: 10, paddingHorizontal: 14, justifyContent: 'center' }}>
         <TextInput
-          accessibilityLabel="코멘트"
+          accessibilityLabel={tr('코멘트')}
           value={text}
           onChangeText={setText}
           multiline

@@ -132,10 +132,12 @@ export const layout = {
   bottomExtra: 10,
   /** 웹처럼 안전 영역이 없을 때 위 여백 */
   webTop: 20,
-  /** 최소 터치 영역 */
+  /** 최소 터치 영역 (402 기준) */
   touch: 44,
-  /** 웹 데모에서 폰 화면 너비 (프로토타입 402) */
-  webPhoneWidth: 402,
+  /** 디자인 기준 폭 (프로토타입, iPhone 16 Pro). 화면은 이 폭으로 그려 실제 폭에 맞춰 줄이거나 키운다 (theme/stage.tsx) */
+  designWidth: 402,
+  /** 웹에서 이 폭까지는 폰으로 보고 폭을 채운다. 더 넓으면(PC) 비율 1로 402 폰 화면을 가운데에 */
+  webPhoneMax: 500,
 } as const;
 
 /** 무브 난이도 1~4 (shared/data.ts) */

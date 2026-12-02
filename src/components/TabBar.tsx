@@ -1,9 +1,9 @@
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlayTriangle, TabIcon, type TabKey } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
 import { tr } from '@/i18n';
+import { useStageInsets } from '@/theme/stage';
 import { color, radius, shadow } from '@/theme/tokens';
 
 const TABS: { key: TabKey; label: string }[] = [
@@ -19,7 +19,7 @@ const TABS: { key: TabKey; label: string }[] = [
  * 가운데 춤추기는 지름 58 ACC 원(4px BG 테두리, 위로 30 올라옴)과 재생 삼각형.
  */
 export function TabBar({ active, onPress }: { active: TabKey | null; onPress: (key: TabKey) => void }) {
-  const insets = useSafeAreaInsets();
+  const insets = useStageInsets();
   // 프로토타입은 홈 표시줄(34) 위에서 20 떨어진 게 아니라 화면 끝에서 20. 안전 영역이 더 크면 그만큼 올린다
   const bottom = Math.max(20, insets.bottom - 14);
   return (

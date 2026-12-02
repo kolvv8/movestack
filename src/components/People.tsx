@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { SmallButton } from '@/components/Buttons';
 import { Txt } from '@/components/Txt';
-import { tr } from '@/i18n';
+import { tr, useTr } from '@/i18n';
 import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
 const AVATAR_TEXT: Record<number, FontSize> = { 32: 14, 34: 14, 36: 15, 40: 17, 44: 18, 52: 22, 56: 24 };
@@ -35,7 +35,11 @@ export type RankRowData = {
  * 내 줄은 SOFT 바탕과 ACC 아바타로 강조하고 누를 수 없다. 이름을 누르면 프로필로 간다.
  */
 export function RankRow({ row, first, onPress }: { row: RankRowData; first?: boolean; onPress?: () => void }) {
+  const t = useTr();
   const top3 = row.rank <= 3;
+  // 영어판 아바타 글자는 바꾼 이름의 첫 글자 ("나은"의 "나"가 내 아바타 "Me"가 되지 않게). 내 줄은 그대로
+  const name = t(row.name);
+  const letter = row.me || /[가-힣]/.test(name) || name === row.name ? row.letter : name.charAt(0);
   const up = row.change.startsWith('+') || row.change === '새로';
   return (
     <Pressable
@@ -56,7 +60,7 @@ export function RankRow({ row, first, onPress }: { row: RankRowData; first?: boo
       <Txt size={top3 ? 20 : 16} lh={1} color={top3 ? 'ACC' : 'MUT'} align="center" style={{ width: 28 }}>
         {row.rank}
       </Txt>
-      <Avatar letter={row.letter} size={32} tone={row.me ? 'ACC' : 'GRY'} />
+      <Avatar letter={letter} size={32} tone={row.me ? 'ACC' : 'GRY'} />
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <Txt size={15} lh={1.2} numberOfLines={1}>
           {row.name}

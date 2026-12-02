@@ -9,6 +9,7 @@ import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** 24초 영상을 1초 칸 24개로. 읽지 못한 칸(12~14초, 19초)은 점선 */
 const SECONDS = 24;
@@ -26,7 +27,7 @@ export default function UnreadVideo() {
         </View>
       </VideoPlaceholder>
       <View style={{ gap: 6 }}>
-        <View accessibilityLabel="1초 칸 24개 가운데 4칸을 읽지 못함" style={{ flexDirection: 'row', gap: 2 }}>
+        <View accessibilityLabel={tr('1초 칸 24개 가운데 4칸을 읽지 못함')} style={{ flexDirection: 'row', gap: 2 }}>
           {Array.from({ length: SECONDS }, (_, s) => (
             <View key={s} style={[{ flex: 1, height: 28, borderRadius: radius.r4 }, MISSED.has(s) ? { borderWidth: 2, borderStyle: 'dashed', borderColor: color.ACC } : { backgroundColor: color.INK }]} />
           ))}

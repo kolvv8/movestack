@@ -5,6 +5,8 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { chromium } = require('playwright-core');
+// 화면 크기: VIEW='[360,640]' (기본 402x874, 비율 1)
+const VIEW = process.env.VIEW ? (([width, height]) => ({ width, height }))(JSON.parse(process.env.VIEW)) : { width: 402, height: 874 };
 const [, , screensPath, outPath, BASE] = process.argv;
 const screens = JSON.parse(fs.readFileSync(screensPath, 'utf8'));
 const WAIT = 900;
@@ -58,7 +60,7 @@ async function replay(page, key, path) {
 const toastText = (page) => page.evaluate(() => [...document.querySelectorAll('[aria-live]')].map((e) => e.innerText.trim()).filter(Boolean).join(' / '));
 
 async function auditScreen(browser, key) {
-  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 } });
+  const ctx = await browser.newContext({ viewport: VIEW });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));

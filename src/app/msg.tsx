@@ -12,6 +12,7 @@ import { levelBlocks } from '@/data/design';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, type ColorName } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** 크리에이터가 지금 추는 무브: 예시 곡 A Lv 2 후렴을 2박마다 넘긴다 (118 BPM) */
 const CHORUS = levelBlocks('Lv 2').filter((b) => b.section === '후렴');
@@ -81,7 +82,7 @@ export default function Stage() {
         <View style={{ position: 'absolute', right: 12, top: 12, zIndex: 5 }}>
           <Tag label="예시 곡 A, 118 BPM" bg="DK" />
         </View>
-        <View accessibilityLabel={`Tushar의 아바타, ${now.name}`} style={{ position: 'absolute', left: 0, right: 0, top: 36, alignItems: 'center' }}>
+        <View accessibilityLabel={tr(`Tushar의 아바타, ${now.name}`)} style={{ position: 'absolute', left: 0, right: 0, top: 36, alignItems: 'center' }}>
           <PoseFigure move={now.move} height={190} tone="WHITE" />
         </View>
         <View style={{ position: 'absolute', left: 10, right: 10, bottom: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -109,7 +110,7 @@ export default function Stage() {
           const fig = <PoseFigure move={r.move} height={58} tone={n === 3 ? 'WHITE' : 'DK'} />;
           const box = { height: 66, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' } as const;
           return (
-            <Pressable key={r.move} accessibilityRole="button" accessibilityLabel={`${r.label} 리액션`} onPress={() => nav.press('t7')} style={{ flex: 1, minWidth: 0 }}>
+            <Pressable key={r.move} accessibilityRole="button" accessibilityLabel={tr(`${r.label} 리액션`)} onPress={() => nav.press('t7')} style={{ flex: 1, minWidth: 0 }}>
               {n === 2 ? (
                 <DifficultyFill difficulty={4} style={box}>
                   {fig}

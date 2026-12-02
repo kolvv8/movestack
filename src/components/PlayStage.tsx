@@ -1,6 +1,6 @@
 import type { AudioSource } from 'expo-audio';
 import { useMemo, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { MoveLane, type LaneBlock } from '@/components/MoveLane';
 import { useScreenInsets } from '@/components/Screen';
@@ -16,6 +16,7 @@ import { usePlayback } from '@/engine/usePlayback';
 import { minePose } from '@/figures/dance';
 import { Dancer } from '@/figures/Dancer';
 import { poseOf } from '@/figures/pose';
+import { useStage } from '@/theme/stage';
 import { alpha, color, radius, type ColorName } from '@/theme/tokens';
 
 const GRADE_TEXT: Record<Grade, string> = { a: '정확', b: '근접', c: '어긋남', d: '놓침', u: '판정 불가' };
@@ -83,7 +84,7 @@ const LANE_STACK = 162;
  */
 export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onBack, onJudge, onEnd, side, battle, startAt, rivals }: Props) {
   const { top, rawBottom } = useScreenInsets();
-  const { height: winH } = useWindowDimensions();
+  const { height: winH } = useStage();
   const blocks = timeline.blocks;
   const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, endBeat, startAt, judge: judgeDemo, onJudge, onEnd });
   const { idx, fresh, left, hold, judged, grades } = state;

@@ -10,6 +10,7 @@ import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 type Item = { ch: string; title: string; sub: string; rank?: string };
 
@@ -62,7 +63,7 @@ export default function AllChallenges() {
       <View style={{ flex: 1, minHeight: 0, borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, boxShadow: shadow.card, overflow: 'hidden' }}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 10 }} showsVerticalScrollIndicator={false}>
           {t.items.map((x, i) => (
-            <Pressable key={x.title} accessibilityRole="button" accessibilityLabel={x.title} onPress={open} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
+            <Pressable key={x.title} accessibilityRole="button" accessibilityLabel={tr(x.title)} onPress={open} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
               <Avatar letter={x.ch} tone={x.ch === 'T' ? 'INK' : 'GRY'} fg={x.ch === 'T' ? 'WHITE' : 'INK'} />
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Txt size={16} numberOfLines={1}>

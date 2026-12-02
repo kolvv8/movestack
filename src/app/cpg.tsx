@@ -9,6 +9,7 @@ import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { useScreen } from '@/nav/useScreen';
 import { radius } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** 2-4 챌린지 페이지. 블록을 누르면 온다. 내 영상 올리기가 주 버튼 */
 export default function ChallengePage() {
@@ -47,7 +48,7 @@ export default function ChallengePage() {
       </Row>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={`팬 클립 ${i + 1}`} onPress={() => nav.press('scl')} style={{ flex: 1 }}>
+          <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr(`팬 클립 ${i + 1}`)} onPress={() => nav.press('scl')} style={{ flex: 1 }}>
             <VideoPlaceholder style={{ height: 96, borderRadius: radius.r12 }}>
               {i === 0 ? (
                 <View style={{ position: 'absolute', left: 5, top: 5 }}>

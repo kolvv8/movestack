@@ -1,6 +1,5 @@
 /**
- * 영어판 테스트: 핵심 흐름(시작, 홈, 곡 고르기, 무브 차트, 플레이, 결과, 로비, 랭킹) 화면을 영어로 그리면
- * 한글이 하나도 남지 않는다. 시트와 화면 안 탭, 박에 따라 바뀌는 글까지 열어 본다.
+ * 영어판 테스트: 화면 70장을 영어로 그리면 한글이 하나도 남지 않는다. 시트와 화면 안 탭, 박에 따라 바뀌는 글까지 열어 본다.
  * 영어 문구에도 디자인 규칙(가운뎃점 금지, 용어)을 지킨다.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -10,8 +9,8 @@ import type { ReactElement } from 'react';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 
 import { useToast } from '@/components/Overlay';
-import { screenByKey } from '@/data/design';
-import { CORE_SCREENS, en, EN_PATTERNS } from '@/i18n/en';
+import { screenByKey, screens } from '@/data/design';
+import { en, EN_PATTERNS } from '@/i18n/en';
 import { tr, useLang } from '@/i18n';
 import { useApp } from '@/state/app';
 
@@ -59,7 +58,7 @@ afterEach(() => {
 
 const found: Record<string, string[]> = {};
 
-describe.each(CORE_SCREENS.map((k) => [k] as const))('%s 영어', (key) => {
+describe.each(screens.map((s) => [s.key] as const))('%s 영어', (key) => {
   it('한글이 남지 않는다', async () => {
     const def = screenByKey[key]!;
     const Comp = require(`@/app/${key}`).default as () => ReactElement;

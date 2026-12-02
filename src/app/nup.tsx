@@ -9,6 +9,7 @@ import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const TARGETS = [
   { title: '예시 곡 A 챌린지에 답하기', desc: '참여 중, 5일 남음' },
@@ -28,7 +29,7 @@ export default function UploadMine() {
         영상
       </Txt>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="지금 추기" onPress={() => nav.press('chart')} style={{ flex: 1, minWidth: 0, borderRadius: radius.r20, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, padding: 14, gap: 4 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('지금 추기')} onPress={() => nav.press('chart')} style={{ flex: 1, minWidth: 0, borderRadius: radius.r20, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, padding: 14, gap: 4 }}>
           <Txt size={18}>지금 추기</Txt>
           <Txt size={13} lh={1.4} color="MUT">
             카메라로 추고 바로 올립니다

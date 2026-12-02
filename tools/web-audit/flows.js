@@ -3,6 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
+// 화면 크기: VIEW='[360,640]' (기본 402x874, 비율 1)
+const VIEW = process.env.VIEW ? (([width, height]) => ({ width, height }))(JSON.parse(process.env.VIEW)) : { width: 402, height: 874 };
 const [, , BASE, outPath, shots] = process.argv;
 
 (async () => {
@@ -10,7 +12,7 @@ const [, , BASE, outPath, shots] = process.argv;
   const results = [];
 
   async function flow(name, fn) {
-    const ctx = await browser.newContext({ viewport: { width: 402, height: 874 } });
+    const ctx = await browser.newContext({ viewport: VIEW });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));

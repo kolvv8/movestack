@@ -1,14 +1,14 @@
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Stripes } from '@/components/Stripes';
+import { useStageInsets } from '@/theme/stage';
 import { color, layout, type ColorName, type Gap } from '@/theme/tokens';
 
-/** 화면 위아래 여백. README의 위 62px, 아래 44px는 iPhone 16 Pro 안전 영역 값이라 실제 기기의 안전 영역으로 바꾼다 */
+/** 화면 위아래 여백. README의 위 62px, 아래 44px는 iPhone 16 Pro 안전 영역 값이라 실제 기기의 안전 영역으로 바꾼다 (402 기준 단위로) */
 export function useScreenInsets() {
-  const insets = useSafeAreaInsets();
+  const insets = useStageInsets();
   return {
     top: insets.top > 0 ? insets.top : Platform.OS === 'web' ? layout.webTop : 0,
     bottom: Math.max(insets.bottom, layout.bottomExtra) + layout.bottomExtra,
