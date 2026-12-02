@@ -1,0 +1,8 @@
+{
+  "name": "movestack-web-audit",
+  "private": true,
+  "description": "웹 빌드를 Chrome으로 열어 버튼, 흐름, UI 깨짐을 점검하는 도구",
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

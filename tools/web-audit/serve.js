@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path');const dist=process.argv[2],port=+process.argv[3];
+const T={'.html':'text/html','.js':'text/javascript','.ttf':'font/ttf','.png':'image/png','.json':'application/json','.mp3':'audio/mpeg','.css':'text/css','.ico':'image/x-icon'};
+http.createServer((q,r)=>{let f=path.join(dist,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory())f=path.join(dist,'index.html');r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(port,()=>console.log('up',port));

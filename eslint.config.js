@@ -37,7 +37,7 @@ module.exports = defineConfig([
   expoConfig,
   {
     // 서버와 웹은 각자 린트 설정을 쓴다 (server/eslint.config.js)
-    ignores: ['dist/*', 'design/*', 'tools/.cache/*', 'coverage/*', 'server/**', 'web/**'],
+    ignores: ['dist/*', 'design/*', 'tools/.cache/*', 'coverage/*', 'server/**', 'web/**', 'tools/web-audit/**'],
   },
   {
     files: ['src/**/*.{ts,tsx}', 'shared/**/*.ts'],

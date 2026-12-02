@@ -1,0 +1,104 @@
+# 작업 이어받기 (2026-12-02 기준)
+
+다른 컴퓨터에서 이어서 작업할 때 이 파일부터 읽는다. 규칙은 루트의 CLAUDE.md, 명세는 design/README.md, 서버 운영은 docs/server.md가 원본이다.
+여기에는 그 문서들에 없는 진행 상태와, 지금까지 정한 것, 남은 일을 적는다.
+
+## 1. 새 컴퓨터 준비
+
+```sh
+git clone https://github.com/kolvv8/movestack.git
+cd movestack
+# Node 26 (.node-version). Expo SDK 58은 Node ^22.13 || ^24.3 || ^26
+npm ci
+npm test && npm run typecheck && npm run lint && npm run check:transitions
+npx expo start --web              # 웹에서 보기 (API는 기본으로 실제 서버 api.movestackapp.xyz)
+```
+
+서버를 로컬에서 고칠 때만 Docker가 필요하다 (docs/server.md "로컬 개발").
+
+```sh
+docker compose up -d
+cd server && cp .env.example .env && npm ci && npm test
+```
+
+- `.env`와 비밀 값은 저장소에 없다. 로컬 값은 server/.env.example을 복사해 쓰고, 실제 값은 Render 대시보드(환경 그룹 movestack-server)에만 있다
+- 글꼴(assets/fonts/MoveStack-Regular.ttf)과 임시 음원(assets/audio)은 커밋되어 있어 다시 만들 필요가 없다
+- Claude Code로 이어 갈 때 첫 지시: "CLAUDE.md와 docs/HANDOFF.md 읽고 지금까지 한 것과 남은 것부터 정리해"
+
+## 2. 단계 진행
+
+| 단계 | 상태 |
+|---|---|
+| 1 기초 | 끝 |
+| 2 화면 70장 | 끝 |
+| 3 플레이 엔진, 웹 데모 배포 | 끝 |
+| 5-1 서버 (해커톤) | 끝. 실제 주소에서 확인까지 끝 |
+| 4 카메라 판정 | **시작 안 함. 방향 결정 대기 (아래 4절)** |
+| 5-2, 6, 7 | 시작 안 함 |
+
+마지막 커밋 무렵에 한 일 (git log 참고)
+- 배틀 데모 점수를 사람마다 조금씩 다르게 (`varyDemo`, src/engine/timeline.ts)
+- 버튼 전수 점검과 흐름 점검: 뒤로 규칙, 거쳐 가는 화면, 배틀 결과 뒤로, 아직 없는 기능은 "준비 중" 안내 (src/nav/system.ts), 웹에서도 44px 터치 영역 (src/components/touch.ts)
+- 영어판 핵심 흐름 31개 화면 (src/i18n/en.ts의 CORE_SCREENS, english.test가 지킨다)
+- 화면 크기 대응: 작은 폰에서 플레이 화면 아바타 크기 자동 조절 (src/components/PlayStage.tsx), 웹에서 가로로 눕히면 세로로 돌려 달라는 안내 (src/app/_layout.tsx)
+
+## 3. 배포 상태
+
+모두 Render 하나 (Blueprint movestack, 리전 싱가포르). `main`에 푸시하면 CI가 통과한 뒤 자동 배포된다.
+
+| 주소 | 내용 |
+|---|---|
+| https://movestackapp.xyz | 웹 (랜딩, 방 링크 대체 페이지, 약관) |
+| https://play.movestackapp.xyz | 웹 데모 (Expo 웹 빌드) |
+| https://api.movestackapp.xyz/healthz | API 헬스 체크 |
+| https://movestack-api-gzwt.onrender.com | API의 Render 기본 주소. `movestack-api.onrender.com`은 다른 사람 서버이니 쓰지 않는다 |
+
+- 도메인: gen.xyz에서 등록 (자동 갱신 끔, 1년). 네임서버는 gen.xyz 기본
+  - 루트 A 216.24.57.1
+  - www CNAME movestack-web.onrender.com
+  - api CNAME movestack-api-gzwt.onrender.com
+  - play CNAME movestack-play.onrender.com
+  - 네 주소 모두 https 인증서 발급 끝
+- Render 크레딧: 해커톤 혜택 $50, 결제 카드 등록됨
+- Render API 키 이름은 movestack-workflows (권한: Workflows 읽기, 작업 실행만). 값은 대시보드에만 있다
+- 실제 주소에서 확인 끝: 게스트 로그인, 기록 올리기, Workflows 검증과 랭킹 반영, 주간 랭킹, 방 코드와 로비, 배틀 동시 시작, 방 링크로 친구 참가, Cron → Workflows 끝난 방 정리
+- 다음 작업을 시작할 때 먼저 https://api.movestackapp.xyz/healthz 가 정상인지 본다
+
+## 4. 결정 대기: 카메라 판정
+
+지금 앱에는 카메라와 자세 인식 코드가 없다. 판정은 데모 판정(미리 정한 결과)이고, 플레이 화면의 "내 카메라" 칸은 예시 그림이다.
+마감(2026-12-05)까지 시간이 짧아 아래 셋 중에서 고르기로 했고, 아직 답을 받지 않았다. 고르기 전에는 시작하지 않는다.
+
+| 안 | 내용 | 비고 |
+|---|---|---|
+| 가. 웹 카메라 판정 (시험판) | 브라우저 안에서 MediaPipe Pose로 자세를 읽고 무브 끝 자세 각도를 비교. 영상은 기기 밖으로 나가지 않음. 실패하면 데모 판정으로 | 2~3일, 웹캠으로 직접 맞춰 봐야 함. CLAUDE.md의 "카메라는 앱 전용" 규칙을 바꿔야 함 |
+| 나. 원래 계획대로 앱 카메라 | vision-camera와 기기 안 자세 모델 | EAS 개발 빌드와 Apple 계정이 필요해 마감 전에는 위험 |
+| 다. 해커톤까지는 데모 판정 유지 | 제출 자료와 시연 준비에 집중, 카메라는 마감 뒤 4단계로 | 추천안 |
+
+4단계를 시작하면 기준은 design/design/tools/camera-test.html (전신 프레임, 관절 신뢰도, 끝 자세 각도)이다.
+
+## 5. 남은 일
+
+1. 카메라 방향 결정 (4절)
+2. 해커톤 제출 준비 (마감 2026-12-05): 제출 양식 항목 확인, 시연 영상, 설명문, 링크, Render 활용 설명 (Best Use of Render, Stable DevOps 가산점)
+3. 실제 폰 두 대로 실제 주소에서 배틀 한 판
+4. 나중에: EAS 개발 빌드와 Apple Team ID (iOS 딥링크 연결 파일에 필요)
+
+## 6. 지금까지 정한 것 (CLAUDE.md에 없는 것)
+
+- 색: README 표에 없지만 프로토타입이 쓰는 색도 토큰으로 넣었다 (src/theme/tokens.ts, README에도 반영)
+- 글꼴: Anton(라틴, 숫자)과 Black Han Sans(한글)를 합친 글꼴 하나, 이름 MoveStack. RN은 글꼴 사이 대체가 안 되기 때문 (tools/build-font.py)
+- 뒤로: 기록이 있으면 이전 화면으로, 없으면 screens.json의 뒤로 대상으로. 규칙은 README "뒤로" 절
+- 음원: 진짜 곡 대신 118 BPM 박 소리를 만들어 쓴다 (tools/build-audio.mjs). 곡 B와 C는 만든 차트
+- 서버는 Supabase 대신 Render 중심 (해커톤 혜택 때문). 해커톤 판 로그인은 게스트와 이메일
+- 저장소는 하나, 비공개, 조직 없음. 작성자 kolvv8
+- 영어판: 인도와 영어권 팬을 위해 핵심 흐름부터. 한국어가 원문
+- 보고와 안내는 한국어로 한다
+- 커밋, PR, 이슈에 AI 도구 이름이나 Co-Authored-By 줄을 넣지 않는다
+- 저장소 루트의 개인 PDF(해커톤 안내문)는 커밋하지 않는다
+
+## 7. 점검 도구
+
+- `npm test`: 점수(예시 곡 A Lv 2 = 4,700점, 별 4개), 차트 규칙, 버튼 이동, 뒤로, 영어판, 디자인 규칙
+- `npm run check:transitions`: 무브 전환 검사
+- tools/web-audit/: 웹 빌드를 Chrome으로 열어 버튼 전수, 흐름, UI 깨짐을 점검하는 스크립트 (사용법은 그 폴더의 README.md)
