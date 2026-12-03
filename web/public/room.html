@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MOVE STACK 방 초대</title>
-    <meta name="description" content="친구가 MOVE STACK 배틀 방에 초대했어요. A friend invited you to a MOVE STACK battle room." />
+    <title>MOVE STACK room invite</title>
+    <meta name="description" content="A friend invited you to a MOVE STACK battle room. 친구가 MOVE STACK 배틀 방에 초대했어요." />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
@@ -14,13 +14,13 @@
     -->
     <main>
       <h1>MOVE STACK</h1>
-      <p id="who">친구가 배틀 방에 초대했어요</p>
-      <p class="lead-en" id="who-en" lang="en">A friend invited you to a battle room</p>
-      <p class="code" id="code" aria-label="방 코드"></p>
-      <a class="button" id="web" href="https://play.movestackapp.xyz">웹에서 바로 들어가기 / Join in your browser</a>
-      <a class="button secondary" id="app" href="movestack://">앱으로 열기 / Open the app</a>
+      <p id="who">A friend invited you to a battle room</p>
+      <p class="lead-ko" id="who-ko" lang="ko">친구가 배틀 방에 초대했어요</p>
+      <p class="code" id="code" aria-label="Room code"></p>
+      <a class="button" id="web" href="https://play.movestackapp.xyz">Join in your browser</a>
+      <a class="button secondary" id="app" href="movestack://">Open the app</a>
     </main>
-    <footer><a href="/terms.html">이용약관 / Terms</a> &nbsp; <a href="/privacy.html">개인정보 처리방침 / Privacy</a></footer>
+    <footer><a href="/terms.html">Terms of Service</a> &nbsp; <a href="/privacy.html">Privacy Policy</a></footer>
     <script>
       (function () {
         var CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -39,8 +39,8 @@
             if (!host) return;
             var c = host.name.charCodeAt(host.name.length - 1);
             var josa = c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가';
-            document.getElementById('who').textContent = host.name + josa + ' 배틀 방에 초대했어요';
-            document.getElementById('who-en').textContent = host.name + ' invited you to a battle room';
+            document.getElementById('who').textContent = host.name + ' invited you to a battle room';
+            document.getElementById('who-ko').textContent = host.name + josa + ' 배틀 방에 초대했어요';
           })
           .catch(function () {});
       })();
