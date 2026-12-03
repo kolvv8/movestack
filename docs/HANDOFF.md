@@ -84,14 +84,27 @@ cd server && cp .env.example .env && npm ci && npm test
 
 4단계를 시작하면 기준은 design/design/tools/camera-test.html (전신 프레임, 관절 신뢰도, 끝 자세 각도)이다.
 
-## 5. 남은 일
+## 5. 남은 일 (2026-12-03 기준)
 
-1. 카메라 방향 결정 (4절)
-2. 해커톤 제출 준비 (마감 2026-12-05)
-   - 끝: 영어 설명문 docs/SUBMISSION.md (아이디어, 되는 것, Render 구성도, Stable DevOps 근거, 2분 체험 순서), 저장소 첫 화면 README.md
-   - 남음: 제출 양식 항목에 맞추기 (안내 PDF가 이 컴퓨터에 없음), 시연 영상 찍고 SUBMISSION.md의 Demo video 칸 채우기
-3. 실제 폰 두 대로 실제 주소에서 배틀 한 판
-4. 나중에: EAS 개발 빌드와 Apple Team ID (iOS 딥링크 연결 파일에 필요)
+### 마감(2026-12-05) 전, 직접 해야 하는 것
+1. 시연 영상 녹화 (대본: private/demo-script.md, 저장소에 올리지 않는 개인 파일). 올린 뒤 링크를 docs/SUBMISSION.md의 Demo video 칸에
+2. 제출 양식 확인과 제출. 항목을 알려 주면 SUBMISSION.md를 항목에 맞춰 자른다 (안내 PDF가 이 컴퓨터에 없음)
+3. 폰 두 대로 실제 주소에서 배틀 한 판 (영상 6장면과 같이 해도 된다)
+4. 카메라 방향 확정 (4절). 설명문과 대본은 "다"안(해커톤까지 데모 판정 유지) 기준으로 썼다
+5. 심사위원이 저장소를 볼 수 있게 할지 결정. 지금 비공개. 공개하거나 심사위원을 초대해야 SUBMISSION.md의 저장소 링크가 열린다
+6. 녹화 전 Render 대시보드에서 movestack-jobs의 Workflows 실행 기록이 있는지 확인 (영상 7장면)
+
+### 마감 전, 맡기면 할 수 있는 것
+7. 웹 랜딩(movestackapp.xyz)과 방 링크 대체 페이지를 영어 기본으로. 지금은 한국어 본문에 영어 한 줄 (앱은 영어 기본으로 바꿈)
+8. 제출 양식에 맞춘 설명문 다듬기, 시연 영상 자막
+
+### 마감 뒤
+9. 4단계 카메라 판정 (기준: design/design/tools/camera-test.html)
+10. EAS 개발 빌드, Apple Team ID와 Android 인증서 지문 (딥링크 연결 파일, docs/server.md)
+11. Android에서 화면 비율 조정과 글자 확인 (iOS만 확인함)
+12. 웹 체크 상자가 aria-checked를 내지 않는다 (스크린 리더가 체크 여부를 못 읽음)
+13. npm audit 경고 21건(심각 1건) 검토. 강제 수정은 Expo 버전을 깰 수 있어 하지 않았다
+14. 5-2, 6, 7단계
 
 ## 6. 지금까지 정한 것 (CLAUDE.md에 없는 것)
 
