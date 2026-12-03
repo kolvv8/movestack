@@ -103,7 +103,7 @@ cd server && cp .env.example .env && npm ci && npm test
 ### 마감 뒤
 10. 4단계 카메라 판정 (기준: design/design/tools/camera-test.html)
 11. EAS 개발 빌드, Apple Team ID와 Android 인증서 지문 (딥링크 연결 파일, docs/server.md)
-12. Android에서 화면 비율 조정과 글자 확인 (iOS만 확인함)
+12. Android: 12-04 에뮬레이터(Pixel 7, API 36) Expo Go에서 곡 고르기, 플레이, 결과의 비율 조정과 글자 잘림 없음 확인. 실제 Android 폰과 나머지 화면은 아직
 13. 웹 체크 상자가 aria-checked를 내지 않는다 (스크린 리더가 체크 여부를 못 읽음)
 14. npm audit 경고 21건(심각 1건) 검토. 강제 수정은 Expo 버전을 깰 수 있어 하지 않았다
 15. 5-2, 6, 7단계
