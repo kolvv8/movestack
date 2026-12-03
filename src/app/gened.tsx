@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomCTA } from '@/components/Buttons';
 import { Card, SongBanner } from '@/components/Card';
@@ -15,6 +15,7 @@ import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
 import { color, radius } from '@/theme/tokens';
 import { touchArea } from '@/components/touch';
+import { Tap } from '@/components/Tap';
 
 const PACKS = ['Tushar 팩', 'K팝', '비보이'];
 
@@ -51,7 +52,7 @@ export default function GeneratedChart() {
       </Card>
       <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
         {PACKS.map((p, i) => (
-          <Pressable
+          <Tap
             key={p}
             accessibilityRole="button"
             accessibilityState={{ selected: packs[i] }}
@@ -64,9 +65,9 @@ export default function GeneratedChart() {
                 {p}
               </Txt>
             </View>
-          </Pressable>
+          </Tap>
         ))}
-        <Pressable
+        <Tap
           accessibilityRole="switch"
           accessibilityState={{ checked: noPower }}
           onPress={() => useApp.getState().set({ noPower: !noPower })}
@@ -77,7 +78,7 @@ export default function GeneratedChart() {
               파워 빼기
             </Txt>
           </View>
-        </Pressable>
+        </Tap>
       </View>
       <BottomCTA
         primary={{ label: '이 차트로 추기', onPress: () => (useApp.getState().set({ level }), nav.press('start')) }}

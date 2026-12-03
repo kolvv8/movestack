@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppTabBar } from '@/components/AppTabBar';
 import { Row, SectionHead } from '@/components/Bits';
@@ -11,6 +11,7 @@ import type { ScreenKey } from '@/nav/screenKeys';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
 import { touchArea } from '@/components/touch';
+import { Tap } from '@/components/Tap';
 
 type Ch = { title: string; who: string; line: string; mine: boolean };
 
@@ -26,11 +27,11 @@ const OPEN: Ch[] = [
 function ChallengeTile({ c, onOpen, onAction }: { c: Ch; onOpen: () => void; onAction: () => void }) {
   return (
     <View style={{ flex: 1, minWidth: 0, borderRadius: radius.r22, backgroundColor: color.CARD, borderWidth: c.mine ? 2 : 1, borderColor: color[c.mine ? 'ACC' : 'LINE'], padding: c.mine ? 13 : 14, gap: 6, boxShadow: shadow.card }}>
-      <Pressable accessibilityRole="button" onPress={onOpen} style={touchArea(11, 0)}>
+      <Tap fx="fade" accessibilityRole="button" onPress={onOpen} style={touchArea(11, 0)}>
         <Txt size={18} lh={1.2} numberOfLines={2}>
           {c.title}
         </Txt>
-      </Pressable>
+      </Tap>
       <Txt size={13} color="MUT">
         {c.who}
       </Txt>
@@ -46,9 +47,9 @@ function ChallengeTile({ c, onOpen, onAction }: { c: Ch; onOpen: () => void; onA
 
 function Pill({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: color.DASH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+    <Tap accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flex: 1, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: color.DASH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
       <Txt size={14}>{label}</Txt>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -81,7 +82,7 @@ export function ChallengeHome({ k, empty }: { k: ScreenKey; empty?: boolean }) {
               ['새 챌린지', 'cup', false],
             ] as const
           ).map(([label, to, accent]) => (
-            <Pressable
+            <Tap
               key={label}
               accessibilityRole="button"
               onPress={() => nav.press(to)}
@@ -90,7 +91,7 @@ export function ChallengeHome({ k, empty }: { k: ScreenKey; empty?: boolean }) {
               <Txt size={15} color="WHITE">
                 {label}
               </Txt>
-            </Pressable>
+            </Tap>
           ))}
         </View>
       </DarkCard>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomCTA } from '@/components/Buttons';
 import { DarkCard } from '@/components/Card';
@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { STACK, StackPlayers, StackTile } from '@/components/Stack';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { DEMO_ROOM } from '@/config';
 import { moveByKey } from '@/data/design';
 import { useScreen } from '@/nav/useScreen';
@@ -50,14 +51,14 @@ export default function StackMyTurn() {
         {MINE.map((m) => {
           const on = m === pick;
           return (
-            <Pressable key={m} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPick(m)} style={{ width: '23%', flexGrow: 1, alignItems: 'center', gap: 3 }}>
+            <Tap key={m} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPick(m)} style={{ width: '23%', flexGrow: 1, alignItems: 'center', gap: 3 }}>
               <View style={{ width: '100%', flexDirection: 'row' }}>
                 <StackTile move={m} height={74} figure={66} tone="light" radiusSize={12} ring={on} />
               </View>
               <Txt size={13} color={on ? 'INK' : 'MUT'}>
                 {moveByKey[m]?.name ?? m}
               </Txt>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

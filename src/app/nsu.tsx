@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { BottomCTA } from '@/components/Buttons';
 import { Card } from '@/components/Card';
@@ -11,6 +11,7 @@ import { touchArea } from '@/components/touch';
 import { TopBar } from '@/components/TopBar';
 import { APP_LINK_HOST } from '@/config';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useScreen } from '@/nav/useScreen';
 import { color } from '@/theme/tokens';
 
@@ -51,11 +52,11 @@ export default function SignUp() {
               <Txt size={15}>{t.label}</Txt>
             </Txt>
             {t.view ? (
-              <Pressable accessibilityRole="link" style={touchArea(13, 12)} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/${t.view}.html`)}>
+              <Tap fx="fade" accessibilityRole="link" style={touchArea(13, 12)} onPress={() => void Linking.openURL(`https://${APP_LINK_HOST}/${t.view}.html`)}>
                 <Txt size={13} color="MUT">
                   보기
                 </Txt>
-              </Pressable>
+              </Tap>
             ) : null}
           </View>
         ))}

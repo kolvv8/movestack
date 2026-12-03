@@ -67,7 +67,7 @@ flowchart LR
 
 | | How |
 |---|---|
-| CI/CD | GitHub Actions runs on every push and PR: lint (including design-rule checks), type check, 814 app tests, 29 server integration tests against real Postgres and Valkey, the move-transition check, a Blueprint check and both web builds. Render deploys only commits whose checks pass (`autoDeployTrigger: checksPass`) |
+| CI/CD | GitHub Actions runs on every push and PR: lint (including design-rule checks), type check, 817 app tests, 29 server integration tests against real Postgres and Valkey, the move-transition check, a Blueprint check and both web builds. Render deploys only commits whose checks pass (`autoDeployTrigger: checksPass`) |
 | Zero-downtime deploys | New API instances must pass `/healthz` before traffic moves. Old instances get SIGTERM and finish in-flight requests |
 | Safe migrations | Database migrations run in `preDeployCommand`. If one fails, the deploy stops and the previous version keeps serving. CI fails if the schema changes without a migration file |
 | Monitoring | `/healthz` reports database, Key Value and the deployed commit. Workflows keeps a step-by-step record of every task run |

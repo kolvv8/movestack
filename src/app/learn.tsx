@@ -15,6 +15,7 @@ import { IDLE, mix, poseOf, SPECIAL_POSES } from '@/figures/pose';
 import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
+import { usePrefs } from '@/state/prefs';
 import { color, radius } from '@/theme/tokens';
 
 /** 무브 팁. 지금은 예시 데이터로 더블 턴만 있다 (README: 실제 무브는 크리에이터 영상에서 읽는다) */
@@ -37,6 +38,7 @@ export default function LearnMove() {
     { pose: turned(turn ? (SPECIAL_POSES.vback ?? IDLE) : mix(IDLE, end, 0.5)), label: turn ? '2 반 바퀴' : '2 이동' },
     { pose: turned(end), label: '3 끝 자세' },
   ];
+  const mirror = usePrefs((p) => p.mirror);
   const where = whereMove(m.key);
   const tip = TIPS[m.key];
   return (
@@ -56,15 +58,20 @@ export default function LearnMove() {
         </View>
       </Row>
       <VideoPlaceholder tone="dark" style={{ height: 236, borderRadius: radius.r20, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 4, paddingBottom: 10 }}>
-        <View style={{ position: 'absolute', left: 10, top: 10, zIndex: 5 }}>
-          <Badge label="거울 모드" bg="DK" />
-        </View>
+        {mirror ? (
+          <View style={{ position: 'absolute', left: 10, top: 10, zIndex: 5 }}>
+            <Badge label="거울 모드" bg="DK" />
+          </View>
+        ) : null}
         <View style={{ position: 'absolute', right: 10, top: 10, zIndex: 5 }}>
           <Badge label="반복 재생" />
         </View>
         {frames.map((f) => (
           <View key={f.label} style={{ alignItems: 'center', gap: 4 }}>
-            <PoseFigure pose={f.pose} height={140} tone="WHITE" />
+            {/* 거울 모드를 끄면 좌우로 뒤집어 앞에서 마주 본 모습으로 (플레이 화면과 같게) */}
+            <View style={mirror ? undefined : { transform: [{ scaleX: -1 }] }}>
+              <PoseFigure pose={f.pose} height={140} tone="WHITE" />
+            </View>
             <Txt size={13} color="DMU">
               {f.label}
             </Txt>

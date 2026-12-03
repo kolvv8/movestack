@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { createRoom } from '@/api/room';
 import { BottomCTA } from '@/components/Buttons';
@@ -8,6 +8,7 @@ import { LevelToggle, Segmented, type Level } from '@/components/Controls';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { tr } from '@/i18n';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
@@ -38,7 +39,7 @@ export default function MakeBattle() {
       {MODES.map((m, i) => {
         const on = i === mode;
         return (
-          <Pressable
+          <Tap
             key={m.title}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
@@ -53,7 +54,7 @@ export default function MakeBattle() {
                 {m.desc}
               </Txt>
             </View>
-          </Pressable>
+          </Tap>
         );
       })}
       <Txt size={13} color="MUT">

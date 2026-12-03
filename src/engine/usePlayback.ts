@@ -10,6 +10,15 @@ import { transitionBeats } from './cue';
 import type { Grade } from '@shared/score';
 import { blockAt, type PlayBlock, type Timeline } from './timeline';
 
+/** 음원 플레이어의 소리 끄기 (플레이어는 바깥 객체라 훅 밖에서 바꾼다) */
+function setMuted(player: { muted: boolean }, muted: boolean) {
+  try {
+    player.muted = muted;
+  } catch {
+    // 음원이 이미 정리됐다
+  }
+}
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** 화면이 매 프레임 박을 읽는 손잡이. 아바타와 무브 줄이 구독해 다시 그린다 */
@@ -42,6 +51,8 @@ type Options = {
   source?: AudioSource | null;
   /** 빠르기 (1 = 원래 빠르기). 바뀌면 그 자리에서 빠르기를 바꾼다 */
   rate?: number;
+  /** 소리 끔 (설정 "소리와 진동"). 음원은 그대로 재생해 박 시계를 맞추고 소리만 끈다 */
+  muted?: boolean;
   /** 이 박에서 끝낸다 (개발용 빨리 끝내기). 남은 무브는 데모 판정 그대로 매긴다 */
   endBeat?: number;
   /**
@@ -60,7 +71,7 @@ type Options = {
  * 앱이 뒤로 가면(다른 앱, 화면 꺼짐, 웹 탭 숨김) 멈추고 돌아오면 이어서 한다.
  */
 export function usePlayback(opts: Options) {
-  const { timeline, bpm, source = null, rate = 1 } = opts;
+  const { timeline, bpm, source = null, rate = 1, muted = false } = opts;
   const player = useAudioPlayer(source, { updateInterval: 250 });
   const [clock] = useState(() => new PlayClock({ bpm, segments: timeline.segments, rate, audio: player }));
   const [listeners] = useState(() => new Set<() => void>());
@@ -162,6 +173,10 @@ export function usePlayback(opts: Options) {
       clock.stop(now());
     };
   }, [clock, listeners, timeline, trs]);
+
+  useEffect(() => {
+    setMuted(player, muted);
+  }, [player, muted]);
 
   // 구간 연습에서 빠르기를 바꾸면 그 자리에서 바꾼다
   useEffect(() => {

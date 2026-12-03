@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Check } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { color, radius } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
@@ -31,7 +32,7 @@ export function StepList({ steps, tone = 'light' }: { steps: readonly string[]; 
 export function ChecklistRow({ label, checked, onPress, first, borderless, mark = 'check', large }: { label: string; checked: boolean; onPress?: () => void; first?: boolean; borderless?: boolean; mark?: 'check' | 'dot'; large?: boolean }) {
   const d = large ? 26 : 24;
   return (
-    <Pressable
+    <Tap fx="fade"
       // 누를 수 없는 줄(안내 목록)은 체크 상자로 알리지 않는다
       accessibilityRole={onPress ? 'checkbox' : 'text'}
       accessibilityState={onPress ? { checked } : undefined}
@@ -56,7 +57,7 @@ export function ChecklistRow({ label, checked, onPress, first, borderless, mark 
       <Txt size={large ? 16 : 15} lh={1.35} style={{ flex: 1 }}>
         {label}
       </Txt>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -86,9 +87,9 @@ export function ListRow({ label, sub, right, onPress, first }: { label: string; 
   );
   // 누를 동작이 없는 줄은 버튼이 아니다. 비활성 버튼으로 그리면 웹에서 안의 버튼(토글, 바꾸기 등)까지 비활성으로 읽힌다
   return onPress ? (
-    <Pressable accessibilityRole="button" onPress={onPress} style={style}>
+    <Tap fx="fade" accessibilityRole="button" onPress={onPress} style={style}>
       {body}
-    </Pressable>
+    </Tap>
   ) : (
     <View style={style}>{body}</View>
   );
@@ -122,12 +123,12 @@ export function RadioList({ options, value, onChange }: { options: readonly stri
   return (
     <ListCard>
       {options.map((o, i) => (
-        <Pressable key={o} accessibilityRole="radio" accessibilityState={{ checked: i === value }} onPress={() => onChange(i)} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
+        <Tap fx="fade" key={o} accessibilityRole="radio" accessibilityState={{ checked: i === value }} onPress={() => onChange(i)} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
           <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: i === value ? 7 : 2, borderColor: color[i === value ? 'ACC' : 'DASH'] }} />
           <Txt size={16} style={{ flex: 1 }}>
             {o}
           </Txt>
-        </Pressable>
+        </Tap>
       ))}
     </ListCard>
   );

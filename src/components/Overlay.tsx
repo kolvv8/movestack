@@ -1,11 +1,12 @@
 import { usePathname } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { create } from 'zustand';
 
 import { useScreenInsets } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useTr } from '@/i18n';
 import { alpha, color, radius, shadow } from '@/theme/tokens';
 
@@ -20,7 +21,7 @@ export function BottomSheet({ visible, onClose, children }: { visible: boolean; 
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 20, justifyContent: 'flex-end' }]}>
       <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)} style={StyleSheet.absoluteFill}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('닫기')} onPress={onClose} style={{ flex: 1, backgroundColor: alpha('DK', 0.5) }} />
+        <Tap fx="none" accessibilityRole="button" accessibilityLabel={tr('닫기')} onPress={onClose} style={{ flex: 1, backgroundColor: alpha('DK', 0.5) }} />
       </Animated.View>
       <Animated.View
         entering={SlideInDown.duration(220)}
@@ -109,7 +110,7 @@ export function ToastHost() {
       }}
     >
       {action ? (
-        <Pressable
+        <Tap fx="fade"
           accessibilityRole="button"
           accessibilityLabel={tr(message)}
           onPress={() => {
@@ -121,7 +122,7 @@ export function ToastHost() {
           <Txt size={15} lh={1.4} color="WHITE" align="center">
             {message}
           </Txt>
-        </Pressable>
+        </Tap>
       ) : (
         <Txt size={15} lh={1.4} color="WHITE" align="center">
           {message}

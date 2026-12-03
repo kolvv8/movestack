@@ -1,7 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PlayTriangle, TabIcon, type TabKey } from '@/components/Icons';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useTr } from '@/i18n';
 import { useStageInsets } from '@/theme/stage';
 import { color, radius, shadow } from '@/theme/tokens';
@@ -43,7 +44,7 @@ export function TabBar({ active, onPress }: { active: TabKey | null; onPress: (k
       {TABS.map(({ key, label }) => {
         const on = active === key;
         return (
-          <Pressable
+          <Tap
             key={key}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
@@ -76,7 +77,7 @@ export function TabBar({ active, onPress }: { active: TabKey | null; onPress: (k
             <Txt size={13} lh={1.2} color={on || key === 'dance' ? 'WHITE' : 'TABOFF'}>
               {label}
             </Txt>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>

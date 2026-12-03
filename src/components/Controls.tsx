@@ -1,9 +1,10 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Check } from '@/components/Icons';
 import { toast } from '@/components/Overlay';
 import { touchArea } from '@/components/touch';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useTr } from '@/i18n';
 import { levelNotReady } from '@/nav/system';
 import { color, radius, shadow } from '@/theme/tokens';
@@ -29,7 +30,7 @@ export function Segmented({
         const on = i === value;
         const off = disabled.includes(i);
         return (
-          <Pressable
+          <Tap fx="fade"
             key={label}
             accessibilityRole="tab"
             accessibilityState={{ selected: on, disabled: off }}
@@ -50,7 +51,7 @@ export function Segmented({
                 {label}
               </Txt>
             </View>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -89,7 +90,7 @@ export function LevelToggle({
         const on = value.includes(lv);
         const off = locked.includes(lv);
         return (
-          <Pressable
+          <Tap
             key={lv}
             accessibilityRole="button"
             accessibilityState={{ selected: on, disabled: off }}
@@ -108,7 +109,7 @@ export function LevelToggle({
             }}
           >
             <Txt size={15} lh={1.2} color={on ? 'WHITE' : off ? 'DASH' : 'INK'}>{`Lv ${lv}`}</Txt>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -118,7 +119,7 @@ export function LevelToggle({
 /** 칩: 높이 36, 모서리 999. 선택은 INK 바탕 흰 글, 아니면 1px DASH 테두리. 터치 영역은 44까지 늘린다 */
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
@@ -140,7 +141,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
           {label}
         </Txt>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -148,7 +149,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
   const tr = useTr();
   return (
-    <Pressable
+    <Tap fx="fade"
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       accessibilityLabel={label && tr(label)}
@@ -168,7 +169,7 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
       >
         <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: color.WHITE }} />
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -177,7 +178,7 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
   const tr = useTr();
   const size = shape === 'round' ? 24 : 22;
   return (
-    <Pressable
+    <Tap
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value }}
       accessibilityLabel={label && tr(label)}
@@ -198,7 +199,7 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
       >
         {value ? <Check size={11} /> : null}
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -206,7 +207,7 @@ export function Checkbox({ value, onChange, shape = 'square', label }: { value: 
 export function OptionCard({ title, desc, selected, onPress }: { title: string; desc: string; selected: boolean; onPress: () => void }) {
   const tr = useTr();
   return (
-    <Pressable
+    <Tap
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={tr(title)}
@@ -220,6 +221,6 @@ export function OptionCard({ title, desc, selected, onPress }: { title: string; 
           {desc}
         </Txt>
       </View>
-    </Pressable>
+    </Tap>
   );
 }

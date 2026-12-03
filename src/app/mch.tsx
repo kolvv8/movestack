@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { SmallButton } from '@/components/Buttons';
 import { Segmented } from '@/components/Controls';
@@ -8,6 +8,7 @@ import { Avatar } from '@/components/People';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
 import { tr } from '@/i18n';
@@ -63,7 +64,7 @@ export default function AllChallenges() {
       <View style={{ flex: 1, minHeight: 0, borderRadius: radius.r18, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, boxShadow: shadow.card, overflow: 'hidden' }}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 10 }} showsVerticalScrollIndicator={false}>
           {t.items.map((x, i) => (
-            <Pressable key={x.title} accessibilityRole="button" accessibilityLabel={tr(x.title)} onPress={open} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
+            <Tap fx="fade" key={x.title} accessibilityRole="button" accessibilityLabel={tr(x.title)} onPress={open} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: i ? 1 : 0, borderTopColor: color.LINE }}>
               <Avatar letter={x.ch} tone={x.ch === 'T' ? 'INK' : 'GRY'} fg={x.ch === 'T' ? 'WHITE' : 'INK'} />
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Txt size={16} numberOfLines={1}>
@@ -83,7 +84,7 @@ export default function AllChallenges() {
               ) : (
                 <SmallButton label="참여하기" a11yLabel="참여하기" variant="outline" onPress={open} />
               )}
-            </Pressable>
+            </Tap>
           ))}
         </ScrollView>
       </View>

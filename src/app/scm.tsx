@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, TextInput, View } from 'react-native';
+import { Platform, TextInput, View } from 'react-native';
 
 import { Badge, Row } from '@/components/Bits';
 import { BottomCTA } from '@/components/Buttons';
@@ -9,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import { VideoBox } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { levelBlocks } from '@/data/design';
 import { GRADE_NAME } from '@shared/score';
 import { PoseFigure } from '@/figures/PoseFigure';
@@ -35,11 +36,11 @@ export default function LeaveComment() {
       </Txt>
       <View style={{ flexDirection: 'row', gap: 3 }}>
         {CHORUS.map((x, i) => (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr(x.name)} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r8, boxShadow: i === sel ? shadow.ring : undefined }}>
+          <Tap key={i} accessibilityRole="button" accessibilityLabel={tr(x.name)} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r8, boxShadow: i === sel ? shadow.ring : undefined }}>
             <DifficultyFill difficulty={x.difficulty} style={{ height: 58, borderRadius: radius.r8, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={x.move} height={x.beats === 1 ? 26 : 46} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       <Row justify="space-between">

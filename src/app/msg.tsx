@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomCTA } from '@/components/Buttons';
 import { DifficultyFill } from '@/components/Move';
@@ -8,6 +8,7 @@ import { Screen } from '@/components/Screen';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { levelBlocks } from '@/data/design';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { useScreen } from '@/nav/useScreen';
@@ -110,7 +111,7 @@ export default function Stage() {
           const fig = <PoseFigure move={r.move} height={58} tone={n === 3 ? 'WHITE' : 'DK'} />;
           const box = { height: 66, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' } as const;
           return (
-            <Pressable key={r.move} accessibilityRole="button" accessibilityLabel={tr(`${r.label} 리액션`)} onPress={() => nav.press('t7')} style={{ flex: 1, minWidth: 0 }}>
+            <Tap key={r.move} accessibilityRole="button" accessibilityLabel={tr(`${r.label} 리액션`)} onPress={() => nav.press('t7')} style={{ flex: 1, minWidth: 0 }}>
               {n === 2 ? (
                 <DifficultyFill difficulty={4} style={box}>
                   {fig}
@@ -118,7 +119,7 @@ export default function Stage() {
               ) : (
                 <View style={[box, { backgroundColor: color[n === 0 ? 'WHITE' : n === 1 ? 'ACL' : 'CHIP'] }]}>{fig}</View>
               )}
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

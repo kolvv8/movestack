@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge } from '@/components/Bits';
 import { BottomCTA, SmallButton } from '@/components/Buttons';
@@ -10,6 +10,7 @@ import { Screen } from '@/components/Screen';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { moveByKey } from '@/data/design';
 import { tr } from '@/i18n';
 import { PoseFigure } from '@/figures/PoseFigure';
@@ -40,9 +41,9 @@ export default function ClipView() {
         <View style={{ position: 'absolute', right: 12, top: 24 }}>
           <Badge label="Tushar 픽" />
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('재생')} onPress={() => toast(NO_VIDEO)} style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
+        <Tap accessibilityRole="button" accessibilityLabel={tr('재생')} onPress={() => toast(NO_VIDEO)} style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 0, height: 0, borderLeftWidth: 18, borderTopWidth: 11, borderBottomWidth: 11, borderLeftColor: color.INK, borderTopColor: 'transparent', borderBottomColor: 'transparent', marginLeft: 5 }} />
-        </Pressable>
+        </Tap>
         <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Avatar letter="하" tone="AV2" size={40} />
           <View style={{ flex: 1, gap: 1 }}>
@@ -77,11 +78,11 @@ export default function ClipView() {
         {REACTIONS.map((m) => {
           const d = moveByKey[m]?.difficulty ?? 1;
           return (
-            <Pressable key={m} accessibilityRole="button" accessibilityLabel={tr(moveByKey[m]?.name ?? '')} onPress={() => toast(NOT_READY.t7!)} style={{ flex: 1, minWidth: 0 }}>
+            <Tap key={m} accessibilityRole="button" accessibilityLabel={tr(moveByKey[m]?.name ?? '')} onPress={() => toast(NOT_READY.t7!)} style={{ flex: 1, minWidth: 0 }}>
               <DifficultyFill difficulty={d} tone="dark" style={{ height: 72, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
                 <PoseFigure move={m} height={64} tone={difficultyColor.dark[d].fg} />
               </DifficultyFill>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

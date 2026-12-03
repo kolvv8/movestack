@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomCTA, SmallButton } from '@/components/Buttons';
 import { OptionCard } from '@/components/Controls';
@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
 import { tr } from '@/i18n';
@@ -29,12 +30,12 @@ export default function UploadMine() {
         영상
       </Txt>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('지금 추기')} onPress={() => nav.press('chart')} style={{ flex: 1, minWidth: 0, borderRadius: radius.r20, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, padding: 14, gap: 4 }}>
+        <Tap accessibilityRole="button" accessibilityLabel={tr('지금 추기')} onPress={() => nav.press('chart')} style={{ flex: 1, minWidth: 0, borderRadius: radius.r20, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, padding: 14, gap: 4 }}>
           <Txt size={18}>지금 추기</Txt>
           <Txt size={13} lh={1.4} color="MUT">
             카메라로 추고 바로 올립니다
           </Txt>
-        </Pressable>
+        </Tap>
         <View style={{ flex: 1, minWidth: 0, borderRadius: radius.r20, backgroundColor: color.CARD, borderWidth: 2, borderColor: color.ACC, padding: 13, gap: 4 }}>
           <Txt size={18}>갤러리에서 고르기</Txt>
           <Txt size={13} lh={1.4} color="MUT">

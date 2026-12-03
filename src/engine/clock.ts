@@ -24,8 +24,14 @@ export interface AudioLike {
   play(): void;
   pause(): void;
   seekTo(seconds: number): unknown;
-  setPlaybackRate(rate: number): void;
+  setPlaybackRate(rate: number, pitchCorrectionQuality?: 'low' | 'medium' | 'high'): void;
 }
+
+/**
+ * 빠르기를 바꿔도 음높이는 그대로 둔다 (구간 연습 70%, 85%). 'high'가 아니면 웹은 음높이까지 내려가
+ * 늘어진 소리가 나고, iOS는 품질이 낮은 방식으로 바꾼다
+ */
+const PITCH = 'high' as const;
 
 /** 음원이 재생되기를 기다리는 최대 시간 */
 export const WAIT_MS = 700;
@@ -99,7 +105,7 @@ export class PlayClock {
     const a = this.audio;
     if (a) {
       try {
-        a.setPlaybackRate(this.rate);
+        a.setPlaybackRate(this.rate, PITCH);
         const from = this.songSec(fromBeat);
         if (from > 0) void a.seekTo(from);
         a.play();
@@ -179,7 +185,7 @@ export class PlayClock {
     this.rate = rate;
     this.guardUntil = now + GUARD_MS;
     try {
-      this.audio?.setPlaybackRate(rate);
+      this.audio?.setPlaybackRate(rate, PITCH);
     } catch {
       // 음원이 이미 정리됐다
     }

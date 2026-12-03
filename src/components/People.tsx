@@ -1,7 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SmallButton } from '@/components/Buttons';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useTr } from '@/i18n';
 import { color, radius, shadow, type ColorName, type FontSize } from '@/theme/tokens';
 
@@ -42,7 +43,7 @@ export function RankRow({ row, first, onPress }: { row: RankRowData; first?: boo
   const letter = row.me || /[가-힣]/.test(name) || name === row.name ? row.letter : name.charAt(0);
   const up = row.change.startsWith('+') || row.change === '새로';
   return (
-    <Pressable
+    <Tap fx="fade"
       accessibilityRole={row.me ? undefined : 'button'}
       disabled={row.me || !onPress}
       onPress={onPress}
@@ -79,7 +80,7 @@ export function RankRow({ row, first, onPress }: { row: RankRowData; first?: boo
           </Txt>
         ) : null}
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 

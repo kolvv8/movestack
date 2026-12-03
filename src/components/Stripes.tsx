@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import { color, type ColorName } from '@/theme/tokens';
 import { toast } from '@/components/Overlay';
+import { Tap } from '@/components/Tap';
 import { useTr } from '@/i18n';
 import { NO_VIDEO } from '@/nav/system';
 
@@ -70,9 +71,9 @@ export function VideoBox({ height, left, right, style, radiusSize = 20 }: { heig
       {left ? <View style={{ position: 'absolute', left: 12, top: 12, zIndex: 5 }}>{left}</View> : null}
       {right ? <View style={{ position: 'absolute', right: 12, top: 12, zIndex: 5 }}>{right}</View> : null}
       {/* 영상은 6단계(크리에이터 영상)에 들어온다. 그 전에는 준비 중이라고 알린다 */}
-      <Pressable accessibilityRole="button" accessibilityLabel={tr('재생')} onPress={() => toast(NO_VIDEO)} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
+      <Tap accessibilityRole="button" accessibilityLabel={tr('재생')} onPress={() => toast(NO_VIDEO)} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: color.CARD, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 0, height: 0, borderLeftWidth: 17, borderTopWidth: 11, borderBottomWidth: 11, borderLeftColor: color.INK, borderTopColor: 'transparent', borderBottomColor: 'transparent', marginLeft: 4 }} />
-      </Pressable>
+      </Tap>
     </VideoPlaceholder>
   );
 }

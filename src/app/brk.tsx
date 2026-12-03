@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppTabBar } from '@/components/AppTabBar';
 import { Row } from '@/components/Bits';
@@ -10,6 +10,7 @@ import { ChallengeCard, MyRankCard, RankList } from '@/components/Ranking';
 import { Screen } from '@/components/Screen';
 import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { tr } from '@/i18n';
 import { useBoards } from '@/api/rankings';
 import { ENDED, moreLabel, ONGOING } from '@/data/rankings';
@@ -59,7 +60,7 @@ export default function Ranking() {
               {list.map(({ b: x, i }, n) => {
                 const on = i === s.rankBoard;
                 return (
-                  <Pressable key={i} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={tr(x.title)} onPress={() => choose(i)} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: n ? 1 : 0, borderTopColor: color.LINE }}>
+                  <Tap fx="fade" key={i} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={tr(x.title)} onPress={() => choose(i)} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, borderTopWidth: n ? 1 : 0, borderTopColor: color.LINE }}>
                     <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 2, borderColor: color[on ? 'ACC' : 'DASH'] }} />
                     <Avatar letter={x.letter ?? 'T'} tone={x.tone ?? 'INK'} />
                     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -76,7 +77,7 @@ export default function Ranking() {
                         {x.ended ? '최종 순위' : '내 순위'}
                       </Txt>
                     </View>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </Card>
@@ -105,11 +106,11 @@ export default function Ranking() {
         onRow={() => nav.press('mpf')}
         footer={
           more ? (
-            <Pressable accessibilityRole="button" onPress={() => nav.press('brm')} style={{ height: 48, borderTopWidth: 1, borderTopColor: color.LINE, alignItems: 'center', justifyContent: 'center' }}>
+            <Tap fx="fade" accessibilityRole="button" onPress={() => nav.press('brm')} style={{ height: 48, borderTopWidth: 1, borderTopColor: color.LINE, alignItems: 'center', justifyContent: 'center' }}>
               <Txt size={14} color="ACC">
                 {more}
               </Txt>
-            </Pressable>
+            </Tap>
           ) : null
         }
       />

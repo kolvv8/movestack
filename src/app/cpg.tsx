@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge, Link, Row } from '@/components/Bits';
 import { PrimaryButton } from '@/components/Buttons';
@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { VideoBox, VideoPlaceholder } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useScreen } from '@/nav/useScreen';
 import { radius } from '@/theme/tokens';
 import { tr } from '@/i18n';
@@ -48,7 +49,7 @@ export default function ChallengePage() {
       </Row>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr(`팬 클립 ${i + 1}`)} onPress={() => nav.press('scl')} style={{ flex: 1 }}>
+          <Tap key={i} accessibilityRole="button" accessibilityLabel={tr(`팬 클립 ${i + 1}`)} onPress={() => nav.press('scl')} style={{ flex: 1 }}>
             <VideoPlaceholder style={{ height: 96, borderRadius: radius.r12 }}>
               {i === 0 ? (
                 <View style={{ position: 'absolute', left: 5, top: 5 }}>
@@ -56,7 +57,7 @@ export default function ChallengePage() {
                 </View>
               ) : null}
             </VideoPlaceholder>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       <Txt size={13} lh={1.5} color="MUT">

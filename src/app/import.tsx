@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge, Row } from '@/components/Bits';
 import { BottomCTA, SmallButton } from '@/components/Buttons';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { useScreen } from '@/nav/useScreen';
 import { color, radius, shadow } from '@/theme/tokens';
 
@@ -26,7 +27,7 @@ export default function ImportSong() {
         const on = i === way;
         return (
           <View key={w.title} style={{ gap: 12 }}>
-            <Pressable
+            <Tap
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               onPress={() => setWay(i)}
@@ -39,7 +40,7 @@ export default function ImportSong() {
               <Txt size={14} lh={1.45} color="MUT">
                 {w.desc}
               </Txt>
-            </Pressable>
+            </Tap>
             {i === 0 && on ? (
               <View style={{ height: 56, borderRadius: radius.r14, backgroundColor: color.BG, borderWidth: 1, borderColor: color.LINE, paddingLeft: 14, paddingRight: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ gap: 1 }}>

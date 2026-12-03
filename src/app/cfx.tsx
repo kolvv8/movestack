@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge, Row } from '@/components/Bits';
 import { BottomCTA } from '@/components/Buttons';
@@ -9,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import { VideoBox } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { levelBlocks, moveByKey, moves } from '@/data/design';
 import { cue, transitionBeats } from '@/engine/cue';
 import { PoseFigure } from '@/figures/PoseFigure';
@@ -48,7 +49,7 @@ export default function ConfirmMoves() {
       </Txt>
       <View style={{ flexDirection: 'row', gap: 3 }}>
         {CHORUS.map((x, i) => (
-          <Pressable
+          <Tap
             key={i}
             accessibilityRole="button"
             accessibilityLabel={tr(x.name)}
@@ -58,7 +59,7 @@ export default function ConfirmMoves() {
             <DifficultyFill difficulty={x.difficulty} style={{ height: 60, borderRadius: radius.r8, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', borderWidth: NEEDS_CHECK.has(x.move) && i !== sel ? 2 : 0, borderColor: color.INK }}>
               <PoseFigure move={x.move} height={x.beats === 1 ? 26 : 46} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -77,7 +78,7 @@ export default function ConfirmMoves() {
         {similar.map((k, i) => {
           const x = moveByKey[k]!;
           return (
-            <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: i === pick }} accessibilityLabel={tr(x.name)} onPress={() => setPick(i)} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 }}>
+            <Tap key={k} accessibilityRole="radio" accessibilityState={{ checked: i === pick }} accessibilityLabel={tr(x.name)} onPress={() => setPick(i)} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 }}>
               <View style={{ width: '100%', borderRadius: radius.r12, boxShadow: i === pick ? shadow.ring : undefined }}>
                 <DifficultyFill difficulty={x.difficulty} style={{ height: 76, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
                   <PoseFigure move={k} height={68} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
@@ -86,7 +87,7 @@ export default function ConfirmMoves() {
               <Txt size={13} color={i === pick ? 'INK' : 'MUT'}>
                 {x.name}
               </Txt>
-            </Pressable>
+            </Tap>
           );
         })}
         <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 }}>

@@ -20,6 +20,7 @@ import { livePose } from '@/figures/dance';
 import { Dancer } from '@/figures/Dancer';
 import { IDLE, poseOf } from '@/figures/pose';
 import { useApp } from '@/state/app';
+import { DEFAULT_PREFS, usePrefs } from '@/state/prefs';
 
 jest.mock('expo-router', () => {
   const React = require('react');
@@ -81,12 +82,13 @@ describe('예시 곡 차트가 레벨별 기준을 지킨다 (README 무브 차�
 });
 
 /** 시계 테스트용 음원: 재생 위치를 손으로 움직인다 */
-function fakeAudio(): AudioLike & { t: number; on: boolean; seeks: number[]; rates: number[] } {
+function fakeAudio(): AudioLike & { t: number; on: boolean; seeks: number[]; rates: number[]; pitch: (string | undefined)[] } {
   const a = {
     t: 0,
     on: false,
     seeks: [] as number[],
     rates: [] as number[],
+    pitch: [] as (string | undefined)[],
     get playing() {
       return a.on;
     },
@@ -103,8 +105,9 @@ function fakeAudio(): AudioLike & { t: number; on: boolean; seeks: number[]; rat
       a.seeks.push(s);
       a.t = s;
     },
-    setPlaybackRate: (r: number) => {
+    setPlaybackRate: (r: number, q?: string) => {
       a.rates.push(r);
+      a.pitch.push(q);
     },
   };
   return a;
@@ -112,6 +115,15 @@ function fakeAudio(): AudioLike & { t: number; on: boolean; seeks: number[]; rat
 
 describe('박 시계', () => {
   const seg = [{ at: 0, song: 0, beats: 48 }];
+
+  it('빠르기를 바꿔도 음높이는 그대로 (구간 연습 70%가 늘어진 소리로 들리지 않게)', () => {
+    const a = fakeAudio();
+    const c = new PlayClock({ bpm: 120, segments: seg, rate: 0.7, audio: a });
+    c.start(0);
+    c.setRate(0.85, 100);
+    expect(a.rates).toEqual([0.7, 0.85]);
+    expect(a.pitch).toEqual(['high', 'high']);
+  });
 
   it('음원이 막히면 잠깐 기다렸다가 혼자 간다 (120 BPM은 0.5초에 1박)', () => {
     const c = new PlayClock({ bpm: 120, segments: seg });
@@ -335,6 +347,31 @@ describe('엔진으로 끝까지 춘 한 판', () => {
     const { r } = summarize(rec);
     expect([rec.level, r.score, r.stars]).toEqual([1, 2840, 5]);
     expect(useApp.getState().hasRecord).toBe(true);
+  });
+
+  it('설정의 소리와 진동, 거울 모드: 켜면 표시와 진동, 끄면 표시를 빼고 소리를 끈다', async () => {
+    const haptics = require('expo-haptics') as { impactAsync: jest.Mock };
+    const audio = require('expo-audio') as { useAudioPlayer: () => { muted: boolean } };
+    haptics.impactAsync.mockClear();
+    usePrefs.setState(DEFAULT_PREFS);
+    await render(<Play />);
+    expect(screen.getByText('소리와 진동 켬')).toBeTruthy();
+    expect(screen.getByText('거울 모드')).toBeTruthy();
+    expect(audio.useAudioPlayer().muted).toBe(false);
+    await run(6000);
+    expect(haptics.impactAsync).toHaveBeenCalled();
+    await screen.unmount();
+
+    haptics.impactAsync.mockClear();
+    usePrefs.setState({ sound: false, mirror: false });
+    await render(<Play />);
+    expect(screen.queryByText('소리와 진동 켬')).toBeNull();
+    expect(screen.queryByText('거울 모드')).toBeNull();
+    expect(audio.useAudioPlayer().muted).toBe(true);
+    await run(6000);
+    expect(haptics.impactAsync).not.toHaveBeenCalled();
+    await screen.unmount();
+    usePrefs.setState(DEFAULT_PREFS);
   });
 
   it('곡 B는 96 BPM의 만든 차트로 춘다', async () => {

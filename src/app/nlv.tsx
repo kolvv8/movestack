@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomCTA, SmallButton } from '@/components/Buttons';
 import { SongBanner } from '@/components/Card';
@@ -6,6 +6,7 @@ import { Segmented } from '@/components/Controls';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { chartStats } from '@/data/songs';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
@@ -47,17 +48,17 @@ export default function LevelLocked() {
         지금 출 수 있는 가장 높은 레벨
       </Txt>
       <View style={{ minHeight: 62, borderRadius: radius.r16, backgroundColor: color.CARD, borderWidth: 1, borderColor: color.LINE, boxShadow: shadow.card, paddingVertical: 8, paddingRight: 8, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Lv 3" onPress={() => toLevel3('chart')} style={{ width: 44, height: 44, borderRadius: radius.r12, backgroundColor: color.INK, alignItems: 'center', justifyContent: 'center' }}>
+        <Tap accessibilityRole="button" accessibilityLabel="Lv 3" onPress={() => toLevel3('chart')} style={{ width: 44, height: 44, borderRadius: radius.r12, backgroundColor: color.INK, alignItems: 'center', justifyContent: 'center' }}>
           <Txt size={15} color="WHITE">
             Lv 3
           </Txt>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => toLevel3('chart')} style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        </Tap>
+        <Tap accessibilityRole="button" onPress={() => toLevel3('chart')} style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Txt size={16} lh={1.3}>
             Lv 3
           </Txt>
           <Txt size={13} color="MUT">{`무브 ${lv3.moves}개, 어려운 무브 ${lv3.hardKinds}종`}</Txt>
-        </Pressable>
+        </Tap>
         <SmallButton label="보기" variant="outline" onPress={() => toLevel3('chart')} />
       </View>
       <BottomCTA primary={{ label: 'Lv 3으로 추기', onPress: () => toLevel3('safe') }} secondary={[{ label: '준비되면 알림 받기', onPress: () => nav.press('chart') }]} />

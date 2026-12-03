@@ -1,6 +1,7 @@
 import type { AudioSource } from 'expo-audio';
 import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, Keyframe } from 'react-native-reanimated';
 
 import { MoveLane, type LaneBlock } from '@/components/MoveLane';
 import { useScreenInsets } from '@/components/Screen';
@@ -10,12 +11,14 @@ import { BackButton } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
 import { moveByKey } from '@/data/design';
 import { cue } from '@/engine/cue';
+import { judgeHaptic } from '@/engine/feedback';
 import { scoreBlocks, type Grade } from '@shared/score';
 import { judgeDemo, type Timeline } from '@/engine/timeline';
 import { usePlayback } from '@/engine/usePlayback';
 import { minePose } from '@/figures/dance';
 import { Dancer } from '@/figures/Dancer';
 import { poseOf } from '@/figures/pose';
+import { usePrefs } from '@/state/prefs';
 import { useStage } from '@/theme/stage';
 import { alpha, color, radius, type ColorName } from '@/theme/tokens';
 
@@ -74,6 +77,17 @@ type Props = {
   rivals?: { name: string; tone: ColorName; me: boolean }[];
 };
 
+/** 판정이 뜰 때 튀어나오기 */
+const POP = new Keyframe({
+  0: { opacity: 0, transform: [{ scale: 0.6 }] },
+  60: { opacity: 1, transform: [{ scale: 1.12 }] },
+  100: { opacity: 1, transform: [{ scale: 1 }] },
+}).duration(260);
+/** 콤보가 오를 때 숫자 튀기기. 10콤보마다 더 크게 */
+const BUMP = new Keyframe({ 0: { transform: [{ scale: 1.35 }] }, 100: { transform: [{ scale: 1 }] } }).duration(220);
+const BIG_BUMP = new Keyframe({ 0: { transform: [{ scale: 1.8 }] }, 100: { transform: [{ scale: 1 }] } }).duration(380);
+const bump = (combo: number) => (combo === 0 ? undefined : combo % 10 === 0 ? BIG_BUMP : BUMP);
+
 /** 아래 무브 줄 묶음 높이: 지금과 다음 줄 18, 간격 6, 무브 줄 128, 여유 10 */
 const LANE_STACK = 162;
 
@@ -86,7 +100,15 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
   const { top, rawBottom } = useScreenInsets();
   const { height: winH } = useStage();
   const blocks = timeline.blocks;
-  const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, endBeat, startAt, judge: judgeDemo, onJudge, onEnd });
+  // 설정의 플레이 켜고 끄기: 소리와 진동, 거울 모드(가이드를 거울처럼), 가이드를 크게
+  const sound = usePrefs((p) => p.sound);
+  const mirror = usePrefs((p) => p.mirror);
+  const bigGuide = usePrefs((p) => p.bigGuide);
+  const judged1 = (i: number, grade: Grade, all: readonly Grade[]) => {
+    if (sound) judgeHaptic(grade);
+    onJudge?.(i, grade, all);
+  };
+  const { playback, state, trs } = usePlayback({ timeline, bpm, source, rate, muted: !sound, endBeat, startAt, judge: judgeDemo, onJudge: judged1, onEnd });
   const { idx, fresh, left, hold, judged, grades } = state;
   const lane: LaneBlock[] = useMemo(() => blocks.map((b) => ({ at: b.at, beats: b.beats, move: b.move, name: b.name, difficulty: b.difficulty })), [blocks]);
   const guide = useMemo(() => blocks.map((b) => poseOf(moveByKey[b.move]!)), [blocks]);
@@ -112,11 +134,12 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
   // 키 큰 폰(820 이상)은 디자인대로 330, 작은 폰은 조금 위로 올리고 줄인다 (무브 줄에 가리지 않게)
   const laneTop = winH - bottom - LANE_STACK;
   const dancerTop = top + (winH >= 820 ? (battle ? 278 : 282) : battle ? 226 : 232);
-  const dancerH = Math.round(Math.max(170, Math.min(330, laneTop - dancerTop - 8)));
+  const fitH = Math.max(170, Math.min(330, laneTop - dancerTop - 8));
+  const dancerH = Math.round(bigGuide ? fitH : fitH * 0.8);
 
   return (
     <VideoPlaceholder tone="dark" style={{ flex: 1 }}>
-      {glow ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderWidth: 6, borderColor: glow, zIndex: 20 }]} /> : null}
+      {glow ? <Animated.View key={idx} entering={FadeIn.duration(80)} exiting={FadeOut.duration(260)} pointerEvents="none" style={[StyleSheet.absoluteFill, { borderWidth: 6, borderColor: glow, zIndex: 20 }]} /> : null}
       <View style={{ position: 'absolute', top, left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <View style={{ marginRight: 4 }}>
           <BackButton tone="dark" onPress={onBack} />
@@ -159,23 +182,25 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
             <Txt size={28} lh={1} color="WHITE">
               {sc.score.toLocaleString('en-US')}
             </Txt>
-            <StarRow count={sc.stars} />
+            <StarRow count={sc.stars} animate />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             {judgeOn ? (
-              <View style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
+              <Animated.View key={idx} entering={POP} style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
                 <Txt size={15} lh={1.2} color={g === 'a' || g === 'b' ? 'DK' : 'WHITE'}>
                   {GRADE_TEXT[g]}
                 </Txt>
-              </View>
+              </Animated.View>
             ) : null}
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
               <Txt size={13} color="DMU">
                 콤보
               </Txt>
-              <Txt size={34} lh={1} color="ACL">
-                {String(sc.combo)}
-              </Txt>
+              <Animated.View key={sc.combo} entering={bump(sc.combo)}>
+                <Txt size={34} lh={1} color="ACL">
+                  {String(sc.combo)}
+                </Txt>
+              </Animated.View>
             </View>
           </View>
         </View>
@@ -187,22 +212,24 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
               <Txt size={13} color="WHITE">
                 콤보
               </Txt>
-              <Txt size={18} lh={1.2} color="ACL">
-                {String(sc.combo)}
-              </Txt>
+              <Animated.View key={sc.combo} entering={bump(sc.combo)}>
+                <Txt size={18} lh={1.2} color="ACL">
+                  {String(sc.combo)}
+                </Txt>
+              </Animated.View>
             </View>
             {judgeOn ? (
-              <View style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
+              <Animated.View key={idx} entering={POP} style={{ height: 28, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: color[g === 'a' ? 'ACL' : g === 'b' ? 'WHITE' : 'CHIP'], justifyContent: 'center' }}>
                 <Txt size={15} lh={1.2} color={g === 'a' || g === 'b' ? 'DK' : 'WHITE'}>
                   {GRADE_TEXT[g]}
                 </Txt>
-              </View>
+              </Animated.View>
             ) : null}
           </View>
         ) : (
           <>
-            <SmallPill label="거울 모드" />
-            <SmallPill label="소리와 진동 켬" />
+            {mirror ? <SmallPill label="거울 모드" /> : null}
+            {sound ? <SmallPill label="소리와 진동 켬" /> : null}
           </>
         )}
         {nowCue.text ? (
@@ -224,7 +251,10 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
         ) : null}
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: dancerTop, alignItems: 'center' }}>
-        <Dancer playback={playback} blocks={blocks} targets={guide} trs={trs} height={dancerH} tone="WHITE" />
+        {/* 거울 모드를 끄면 가이드를 좌우로 뒤집어 앞에서 마주 본 모습으로 */}
+        <View style={mirror ? undefined : { transform: [{ scaleX: -1 }] }}>
+          <Dancer playback={playback} blocks={blocks} targets={guide} trs={trs} height={dancerH} tone="WHITE" />
+        </View>
       </View>
       {side ?? (
         <View style={{ position: 'absolute', right: 20, top: top + (battle ? 152 : 160), zIndex: 3, width: 104, height: 136, borderRadius: radius.r14, backgroundColor: color.DK, borderWidth: 2, borderColor: color.CHIP, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Row } from '@/components/Bits';
 import { BpmRangeSlider } from '@/components/BpmRangeSlider';
@@ -9,6 +9,7 @@ import { LevelToggle, type Level } from '@/components/Controls';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { SONGS, type Song } from '@/data/songs';
 import { useScreen } from '@/nav/useScreen';
 import { useApp } from '@/state/app';
@@ -44,7 +45,7 @@ function LevelPips() {
 
 function SongRow({ song, selected, onPress }: { song: Song; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
@@ -73,7 +74,7 @@ function SongRow({ song, selected, onPress }: { song: Song; selected: boolean; o
         <Txt size={13} color="MUT">{`${song.length}, 무브 ${song.kinds}종`}</Txt>
         <LevelPips />
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -113,7 +114,7 @@ export default function SongPick() {
       {shown.map((s) => (
         <SongRow key={s.id} song={s} selected={s.id === songId} onPress={() => useApp.getState().set({ songId: s.id })} />
       ))}
-      <Pressable
+      <Tap
         accessibilityRole="button"
         onPress={() => nav.press('import')}
         style={({ pressed }) => ({ height: 56, borderRadius: radius.r16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.INK, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', opacity: pressed ? 0.7 : 1 })}
@@ -122,7 +123,7 @@ export default function SongPick() {
         <Txt size={24} color="ACC">
           +
         </Txt>
-      </Pressable>
+      </Tap>
       <BottomCTA primary={{ label: '차트 보기', onPress: () => nav.press('chart') }} />
     </Screen>
   );

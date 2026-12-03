@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BottomCTA } from '@/components/Buttons';
 import { Card, SongBanner } from '@/components/Card';
@@ -8,6 +8,7 @@ import { Screen } from '@/components/Screen';
 import { StatTile } from '@/components/Score';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { chartStats, featuredMoves, songById, songSections } from '@/data/songs';
 import { PoseFigure } from '@/figures/PoseFigure';
 import { tr } from '@/i18n';
@@ -55,11 +56,11 @@ export default function MoveChart() {
       </Txt>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {featured.map((m) => (
-          <Pressable key={m.move} accessibilityRole="button" accessibilityLabel={tr(m.name)} onPress={() => (useApp.getState().set({ focusMove: m.move }), nav.press('learn'))} style={{ flex: 1, minWidth: 0 }}>
+          <Tap key={m.move} accessibilityRole="button" accessibilityLabel={tr(m.name)} onPress={() => (useApp.getState().set({ focusMove: m.move }), nav.press('learn'))} style={{ flex: 1, minWidth: 0 }}>
             <DifficultyFill difficulty={m.difficulty} style={{ height: 84, borderRadius: radius.r12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={m.move} height={72} tone={m.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       <BottomCTA

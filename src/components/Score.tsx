@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Txt } from '@/components/Txt';
 import { useTr } from '@/i18n';
@@ -6,16 +7,27 @@ import { color, radius, type ColorName, type FontSize } from '@/theme/tokens';
 
 type Tone = 'light' | 'dark';
 
-/** 별 다섯: 45도 돌린 둥근 사각형. 어두운 화면은 ACL과 CHIP, 밝은 화면은 ACC와 GRY */
-export function StarRow({ count, tone = 'dark', size = 11 }: { count: number; tone?: Tone; size?: 11 | 14 | 18 }) {
+/**
+ * 별 다섯: 45도 돌린 둥근 사각형. 어두운 화면은 ACL과 CHIP, 밝은 화면은 ACC와 GRY.
+ * animate: 별이 켜질 때 하나씩 튀어나온다 (숫자는 첫 별이 나오기까지의 ms)
+ */
+export function StarRow({ count, tone = 'dark', size = 11, animate }: { count: number; tone?: Tone; size?: 11 | 14 | 18; animate?: boolean | number }) {
   const tr = useTr();
   const on: ColorName = tone === 'dark' ? 'ACL' : 'ACC';
   const off: ColorName = tone === 'dark' ? 'CHIP' : 'GRY';
   return (
     <View accessibilityLabel={tr(`별 ${count}개`)} style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 3 }}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <View key={n} style={{ width: size, height: size, borderRadius: radius.r3, backgroundColor: color[n <= count ? on : off], transform: [{ rotate: '45deg' }] }} />
-      ))}
+      {[1, 2, 3, 4, 5].map((n) => {
+        const lit = n <= count;
+        const star = <View style={{ width: size, height: size, borderRadius: radius.r3, backgroundColor: color[lit ? on : off], transform: [{ rotate: '45deg' }] }} />;
+        if (animate == null || animate === false) return <View key={n}>{star}</View>;
+        const delay = typeof animate === 'number' ? animate + (n - 1) * 140 : 0;
+        return (
+          <Animated.View key={`${n}${lit ? 'on' : ''}`} entering={lit ? ZoomIn.delay(delay).springify().damping(9) : undefined}>
+            {star}
+          </Animated.View>
+        );
+      })}
     </View>
   );
 }

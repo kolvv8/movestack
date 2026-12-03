@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge, Row } from '@/components/Bits';
 import { BottomCTA } from '@/components/Buttons';
@@ -9,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import { VideoPlaceholder } from '@/components/Stripes';
 import { TopBar } from '@/components/TopBar';
 import { Txt } from '@/components/Txt';
+import { Tap } from '@/components/Tap';
 import { songBlocks } from '@/data/songs';
 import type { PracticeKind } from '@/engine/timeline';
 import { PoseFigure } from '@/figures/PoseFigure';
@@ -45,11 +46,11 @@ export default function SectionPractice() {
       <TopBar title="구간 연습" onBack={nav.back} right={section} />
       <View style={{ flexDirection: 'row', gap: 4 }}>
         {blocks.map((x, i) => (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={tr(x.name)} accessibilityState={{ selected: i === sel }} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r10, boxShadow: i === sel ? shadow.ring : undefined }}>
+          <Tap key={i} accessibilityRole="button" accessibilityLabel={tr(x.name)} accessibilityState={{ selected: i === sel }} onPress={() => setSel(i)} style={{ flex: x.beats, minWidth: 0, borderRadius: radius.r10, boxShadow: i === sel ? shadow.ring : undefined }}>
             <DifficultyFill difficulty={x.difficulty} style={{ height: 60, borderRadius: radius.r10, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <PoseFigure move={x.move} height={x.beats === 1 ? 26 : 46} tone={x.difficulty === 1 ? 'INK' : 'WHITE'} />
             </DifficultyFill>
-          </Pressable>
+          </Tap>
         ))}
       </View>
       <Row justify="space-between">

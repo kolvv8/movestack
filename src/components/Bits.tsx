@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { useTr } from '@/i18n';
 import { color, radius, type ColorName } from '@/theme/tokens';
 import { touchArea } from '@/components/touch';
+import { Tap } from '@/components/Tap';
 
 /** 넓은 버튼: 높이 54, 모서리 16, 16px. 로그인 수단 버튼 (Apple INK, Google CARD 테두리, 카카오) */
 export function WideButton({ label, onPress, bg = 'CARD', fg = 'INK', border }: { label: string; onPress?: () => void; bg?: ColorName; fg?: ColorName; border?: 'line' | 'ink' }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
@@ -26,21 +27,21 @@ export function WideButton({ label, onPress, bg = 'CARD', fg = 'INK', border }: 
       <Txt size={16} color={fg}>
         {label}
       </Txt>
-    </Pressable>
+    </Tap>
   );
 }
 
 /** 라디오 (24px 원, 켜면 ACC 바탕에 흰 점) */
 export function Radio({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Tap fx="fade" accessibilityRole="radio" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? color.ACC : 'transparent', borderWidth: value ? 0 : 2, borderColor: color.DASH, alignItems: 'center', justifyContent: 'center' }}>
         {value ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color.WHITE }} /> : null}
       </View>
       <Txt size={15} lh={1.35}>
         {label}
       </Txt>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -77,11 +78,11 @@ export function SectionHead({ title, action, onAction, tone = 'light' }: { title
         {title}
       </Txt>
       {action ? (
-        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={6} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Tap fx="fade" accessibilityRole="button" onPress={onAction} hitSlop={6} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Txt size={14} color="ACC">
             {action}
           </Txt>
-        </Pressable>
+        </Tap>
       ) : null}
     </View>
   );
@@ -107,10 +108,10 @@ export function Badge({ label, bg = 'ACC', fg = 'WHITE', size = 13 }: { label: s
 export function Link({ label, onPress, size = 15, tone = 'INK', track }: { label: string; onPress?: () => void; size?: 13 | 14 | 15; tone?: ColorName; track?: 0.06 }) {
   const tr = useTr();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label && tr(label)} onPress={onPress} style={touchArea(14, 10)}>
+    <Tap accessibilityRole="button" accessibilityLabel={label && tr(label)} onPress={onPress} style={touchArea(14, 10)}>
       <Txt size={size} color={tone} track={track}>
         {label}
       </Txt>
-    </Pressable>
+    </Tap>
   );
 }
