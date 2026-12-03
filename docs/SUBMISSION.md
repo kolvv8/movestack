@@ -26,7 +26,7 @@ For a creator like Tushar, every routine becomes something fans can **play**, no
 
 ## What works today
 
-- **All 70 screens** of the design, in **Korean and English** (the app follows the device language; the web demo takes `?lang=en`)
+- **All 70 screens** of the design, in **English and Korean**. The app opens in English; Korean is one tap away in Settings
 - **Play engine**: beat clock from BPM, move lane, guide avatar, judging (Perfect, Good, Off, Miss), combo, score and stars. Chorus counts double and harder moves score more. The sample song at Lv 2 scores 4,700 points and 4 stars, exactly as in the design prototype
 - **First run**: the first song starts on the Lv 1 chart, with no sign-up needed
 - **Server**: guest accounts, record upload with server-side verification, weekly ranking, rooms with 6-character codes, a live lobby over WebSocket, synchronized battle start, and shareable room links
@@ -90,7 +90,7 @@ flowchart LR
 
 ## Try it in two minutes
 
-1. Open https://play.movestackapp.xyz?lang=en on a phone
+1. Open https://play.movestackapp.xyz on a phone
 2. Tap **Start**, then **Look around without signing up**, then dance your first song (Lv 1)
 3. On the results screen, check the score, the stars and the move to review
 4. From **Home**, choose **Create room**, and open the room link on a second phone. Both players see the lobby, and the battle starts at the same moment for everyone

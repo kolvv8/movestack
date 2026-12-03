@@ -26,22 +26,18 @@ function urlLang(): Lang | null {
   return null;
 }
 
-/** 처음 언어: 웹은 주소의 ?lang=en|ko, 그다음 기기 언어. 한국어 기기가 아니면 영어 */
+/**
+ * 처음 언어는 영어 (해커톤 심사위원과 파트너 크리에이터의 팬). 기기 언어는 따르지 않는다.
+ * 웹 주소의 ?lang=ko|en이 있으면 그것을, 설정에서 고른 적이 있으면 저장한 언어를 쓴다 (아래 merge)
+ */
 function initialLang(): Lang {
-  const q = urlLang();
-  if (q) return q;
-  try {
-    const locale = Intl.DateTimeFormat().resolvedOptions().locale ?? 'ko';
-    return locale.toLowerCase().startsWith('ko') ? 'ko' : 'en';
-  } catch {
-    return 'ko';
-  }
+  return urlLang() ?? 'en';
 }
 
 type LangState = { lang: Lang; /** 설정에서 직접 골랐는가 */ chosen: boolean; setLang: (l: Lang) => void };
 
 /**
- * 지금 언어. 설정에서 고르면 기기에 저장해 다음 실행에도 쓴다 (고른 적이 없으면 늘 기기 언어를 따른다).
+ * 지금 언어. 설정에서 고르면 기기에 저장해 다음 실행에도 쓴다 (고른 적이 없으면 영어).
  * 웹 주소의 ?lang=은 저장한 값보다 앞선다.
  */
 export const useLang = create<LangState>()(

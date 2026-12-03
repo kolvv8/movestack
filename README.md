@@ -2,7 +2,7 @@
 
 Stack moves to the beat and dance the whole song. A dance game for the Extriver Creator-to-CEO Hackathon, with partner creator Tushar Shetty.
 
-- **Play the web demo**: https://play.movestackapp.xyz (add `?lang=en` for English)
+- **Play the web demo**: https://play.movestackapp.xyz (English by default, Korean in Settings or with `?lang=ko`)
 - **Hackathon write-up**: [docs/SUBMISSION.md](docs/SUBMISSION.md), covering the idea, what works, the Render architecture and Stable DevOps
 
 ## Repository

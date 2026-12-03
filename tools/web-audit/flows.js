@@ -25,7 +25,8 @@ const [, , BASE, outPath, shots] = process.argv;
     const api = {
       page,
       async open(p) {
-        await page.goto(BASE + '/' + p, { waitUntil: 'networkidle' });
+        // 흐름은 한국어 버튼 이름으로 따라간다 (앱 기본은 영어)
+        await page.goto(BASE + '/' + p + (p.includes('?') ? '&' : '?') + 'lang=ko', { waitUntil: 'networkidle' });
         await page.waitForTimeout(900);
         steps.push({ do: `열기 /${p}`, at: where() });
       },
@@ -215,9 +216,9 @@ const [, , BASE, outPath, shots] = process.argv;
     await f.tab('Home', 'home');
     await f.text(/Battle|Quick dance|Dance now/i, '영어로 바뀐 홈');
     await f.shot('home-en');
+    // 다시 열 때 주소의 lang=ko가 저장한 영어보다 앞선다
     await f.open('mst');
-    // 영어 화면에서는 한국어 칸도 영어 이름
-    await f.tap('Korean', 'mst');
+    await f.tap('한국어', 'mst');
     await f.tap('바꾸기', 'nch');
     await f.shot('creator-home');
     await f.tab('MY', 'smy');

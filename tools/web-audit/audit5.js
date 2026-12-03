@@ -46,7 +46,8 @@ async function clickButton(page, b) {
 }
 
 async function replay(page, key, path) {
-  await page.goto(`${BASE}/${key}`, { waitUntil: 'networkidle', timeout: 30000 });
+  // 버튼 이름은 screens.json의 한국어라 한국어 화면으로 연다 (앱 기본은 영어)
+  await page.goto(`${BASE}/${key}?lang=ko`, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(WAIT);
   for (const id of path) {
     const bs = await visibleButtons(page);
