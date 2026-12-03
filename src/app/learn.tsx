@@ -69,7 +69,7 @@ export default function LearnMove() {
         {frames.map((f) => (
           <View key={f.label} style={{ alignItems: 'center', gap: 4 }}>
             {/* 거울 모드를 끄면 좌우로 뒤집어 앞에서 마주 본 모습으로 (플레이 화면과 같게) */}
-            <View style={mirror ? undefined : { transform: [{ scaleX: -1 }] }}>
+            <View style={{ transform: [{ scaleX: mirror ? 1 : -1 }] }}>
               <PoseFigure pose={f.pose} height={140} tone="WHITE" />
             </View>
             <Txt size={13} color="DMU">

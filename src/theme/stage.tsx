@@ -67,7 +67,8 @@ export function StageRoot({ children }: { children: ReactNode }) {
           style={{
             width,
             height,
-            transform: scale === 1 ? undefined : [{ translateX: ((scale - 1) * width) / 2 }, { translateY: ((scale - 1) * height) / 2 }, { scale }],
+            // 늘 배열로 둔다 (배율이 1이 되어 transform이 빠지면 네이티브에서 null이 되어 멈춘다). 배율 1이면 이동 0, 크기 1
+            transform: [{ translateX: ((scale - 1) * width) / 2 }, { translateY: ((scale - 1) * height) / 2 }, { scale }],
           }}
         >
           <StageContext.Provider value={stage}>{children}</StageContext.Provider>

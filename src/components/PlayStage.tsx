@@ -252,7 +252,7 @@ export function PlayStage({ timeline, bpm, source, rate = 1, endBeat, pills, onB
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: dancerTop, alignItems: 'center' }}>
         {/* 거울 모드를 끄면 가이드를 좌우로 뒤집어 앞에서 마주 본 모습으로 */}
-        <View style={mirror ? undefined : { transform: [{ scaleX: -1 }] }}>
+        <View style={{ transform: [{ scaleX: mirror ? 1 : -1 }] }}>
           <Dancer playback={playback} blocks={blocks} targets={guide} trs={trs} height={dancerH} tone="WHITE" />
         </View>
       </View>

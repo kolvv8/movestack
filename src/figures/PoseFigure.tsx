@@ -48,7 +48,8 @@ export function FigureView({ fig, tone = 'INK', mark }: { fig: Figure; tone?: Co
                   borderStyle: s.ring ? 'dashed' : 'solid',
                   borderColor: fills[s.fill],
                   transformOrigin: s.to != null ? `${s.to}px 50%` : '50% 50%',
-                  transform: s.rot != null ? [{ rotate: `${s.rot}deg` }] : undefined,
+                  // 늘 배열로 둔다: 회전이 있다가 없어지면 네이티브는 transform을 null로 받아 멈춘다 (웹은 괜찮아서 iOS에서만 보였다)
+                  transform: [{ rotate: `${s.rot ?? 0}deg` }],
                 }}
               />
             ))}

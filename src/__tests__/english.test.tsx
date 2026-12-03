@@ -114,6 +114,13 @@ describe('영어 문구 규칙', () => {
   it('영어 문구에 한글이 섞이지 않는다', () => {
     expect(values.filter((v) => HANGUL.test(v))).toEqual([]);
   });
+  it('실제 방의 게스트 이름과 아바타 글자, 내가 1위일 때 (배틀 두 명 시험에서 찾음)', () => {
+    expect(tr('게스트 6412', 'en')).toBe('Guest 6412');
+    expect(tr('게', 'en')).toBe('G');
+    expect(tr('나 1위', 'en')).toBe("You're #1");
+    expect(tr('지우 1위', 'en')).toBe('Jiwoo is #1');
+    expect(tr('게스트 6412 1위', 'en')).toBe('Guest 6412 is #1');
+  });
   it('틀 문구는 자리 표시가 원문과 같다', () => {
     for (const [ko, enText] of EN_PATTERNS) {
       const names = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
