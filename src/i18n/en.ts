@@ -1050,6 +1050,7 @@ export const EN_PATTERNS: readonly (readonly [string, string])[] = [
   ['판정 불가 {n}', 'Unjudged {n}'],
   ['약 {n}분 {n2}초', 'About {n} min {n2} s'],
   ['약 {n}분', 'About {n} min'],
+  ['약 {n}초', 'About {n} s'],
   ['빠르기 {range}', 'Tempo {range}'],
   ['무브 팁 {move}', 'Move tip {move}'],
   // 가장 넓은 틀이라 맨 끝에 (배틀 결과의 "지우 1위")

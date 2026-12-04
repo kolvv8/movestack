@@ -10,6 +10,7 @@ import type { ReactTestRendererJSON } from 'react-test-renderer';
 
 import { useToast } from '@/components/Overlay';
 import { screenByKey, screens } from '@/data/design';
+import { SONGS } from '@/data/songs';
 import { en, EN_PATTERNS } from '@/i18n/en';
 import { tr, useLang } from '@/i18n';
 import { useApp } from '@/state/app';
@@ -120,6 +121,10 @@ describe('영어 문구 규칙', () => {
     expect(tr('나 1위', 'en')).toBe("You're #1");
     expect(tr('지우 1위', 'en')).toBe('Jiwoo is #1');
     expect(tr('게스트 6412 1위', 'en')).toBe('Guest 6412 is #1');
+  });
+  it('곡 고르기의 곡 설명: 기본 빠르기 범위 밖의 곡 C까지 (약 50초)', () => {
+    for (const s of SONGS) expect(tr(`${s.length}, 무브 ${s.kinds}종`, 'en')).not.toMatch(HANGUL);
+    expect(tr('약 50초, 무브 20종', 'en')).toBe('About 50 s, 20 move types');
   });
   it('틀 문구는 자리 표시가 원문과 같다', () => {
     for (const [ko, enText] of EN_PATTERNS) {
