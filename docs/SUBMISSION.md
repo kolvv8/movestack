@@ -9,7 +9,7 @@ Extriver Creator-to-CEO Hackathon, partner creator: Tushar Shetty
 | Web demo | https://play.movestackapp.xyz (open on a phone, or any browser) |
 | Landing page | https://movestackapp.xyz |
 | API health | https://api.movestackapp.xyz/healthz |
-| Demo video | _to be added_ |
+| Demo video | https://youtu.be/m562sUtQ9us |
 | Repository | https://github.com/kolvv8/movestack |
 
 ## The idea
